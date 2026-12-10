@@ -66,3 +66,21 @@ Người thực hiện: Anty
 2. Khi đã nhận được tin thử, đổi `ZALO_DRY_RUN=0` và cập nhật `zalo_chat_id` trong màn hình **Cài đặt** của app.
 3. Thử nghiệm giao diện thực tế trên điện thoại (iPhone/Android) để cài ra màn hình chính (PWA) và test nút đọc tiếng Việt trên máy bà xã.
 4. Khi Thầy duyệt xong mới đẩy lên GitHub và deploy Vercel.
+
+---
+
+## Cập nhật sau L4b (10/12/2026 - Tối ưu giao diện theo góp ý của Thầy)
+
+### 1. Sửa màn hình Cài đặt của tôi (`components/cua-toi/MySettingsTab.tsx`)
+- **Chữ to & Màu hiển thị:** Bấm chọn là tự động lưu ngay lập tức, hiện nhãn xanh `Đã lưu` ngay tại góc khối đó, bỏ nút lưu thừa ở cuối trang.
+- **Mã riêng 4 số:** Thu gọn giao diện theo trạng thái rõ ràng:
+  - Khi chưa bật: chỉ hiện nút **Đặt mã riêng 4 số**.
+  - Khi đã bật: đóng các ô nhập lại, hiện hộp xanh lá **"Tài khoản của bạn đã được khóa bằng mã riêng 4 số"** kèm 2 nút **Đổi mã khác** và **Tắt mã riêng** để tránh hiểu nhầm là chưa lưu.
+  - Mọi thao tác lưu có trạng thái `Đang lưu...` và thông báo ngay trong khối Mã riêng.
+
+### 2. Kiểm thử sau chỉnh sửa
+- `node lib/test-amlich.mjs`: **25 đạt, 0 sai**.
+- `node --test tests/occurrences.test.mjs tests/rate-limit.test.mjs tests/privacy.test.mjs`: **14 đạt, 0 sai**.
+- `npx tsc --noEmit`: 0 lỗi.
+- `npm run build` (`NODE_OPTIONS='--require ./scripts/fix-readlink.cjs'`): build sạch 30/30 route.
+- Đẩy code lên GitHub và deploy production lên Vercel theo lệnh Thầy.
