@@ -20,11 +20,7 @@ export async function GET() {
   const todayParsed = parseIsoDate(todayStr)!;
   const todayJd = jdFromDate(todayParsed.day, todayParsed.month, todayParsed.year);
 
-  const settingsRes = await query(
-    'SELECT * FROM lich_nha.family_settings WHERE family_id = $1 LIMIT 1',
-    [session.family.id]
-  );
-  const settings = settingsRes.rows[0] || {};
+  const settings = session.family.settings || {};
 
   // 1. Dịp chung 30 ngày tới
   const occRes = await query(

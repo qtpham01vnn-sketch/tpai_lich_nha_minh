@@ -16,11 +16,7 @@ export async function GET(req: NextRequest) {
   const fromDate = `${year}-${String(month).padStart(2, '0')}-01`;
   const toDate = `${year}-${String(month).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`;
 
-  const settingsRes = await query(
-    'SELECT * FROM lich_nha.family_settings WHERE family_id = $1 LIMIT 1',
-    [session.family.id]
-  );
-  const settings = settingsRes.rows[0] || {};
+  const settings = session.family.settings || {};
 
   const occRes = await query(
     `SELECT

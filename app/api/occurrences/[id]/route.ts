@@ -32,11 +32,7 @@ export async function GET(
   }
 
   const occ = res.rows[0];
-  const settingsRes = await query(
-    'SELECT * FROM lich_nha.family_settings WHERE family_id = $1 LIMIT 1',
-    [session.family.id]
-  );
-  const settings = settingsRes.rows[0] || {};
+  const settings = session.family.settings || {};
   const displayTitle = tenDipHienThi(occ, occ, settings);
 
   const todayParsed = parseIsoDate(todayVnIso())!;

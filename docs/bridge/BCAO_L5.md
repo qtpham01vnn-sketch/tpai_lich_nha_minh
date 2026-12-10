@@ -39,3 +39,8 @@ Người thực hiện: Anty
   - `2027-01-07`: `Cúng cuối tháng 11` (`30/11 âm (cuối tháng)`)
   - `2027-01-08`: `Mùng 1 tháng Chạp` (`1/12 âm`)
 - Ghi chú kiểm trình duyệt: `http://localhost:3000` đã chạy bản build mới, nhưng vì mã gia đình thật đã được Thầy đổi khỏi mã tạm `200505` nên trình duyệt dừng ở màn hình đăng nhập để giữ bảo mật. Thầy mở `https://tpai-lich-nha-minh.vercel.app` hoặc `http://localhost:3000/nha-minh` bằng mã gia đình của Thầy để xem trực tiếp.
+
+## Sửa lỗi phát sinh sau khi Thầy kiểm tra (10/12/2026)
+
+- **Lỗi trống trang Nhà mình & Lịch tháng:** Do 4 API (`nha-minh`, `lich-thang`, `occurrences/[id]`, `ics/[ics_token]`) truy vấn nhầm bảng `lich_nha.family_settings` (không tồn tại) thay vì dùng sẵn `session.family.settings` (từ `lich_nha.families`). Đã sửa toàn bộ 4 API dùng đúng `session.family.settings` (và `families.settings` ở `.ics`).
+- **Tối ưu tốc độ chuyển tab:** Cập nhật `components/AuthGuard.tsx` đệm phiên đăng nhập trong bộ nhớ trình duyệt để khi chuyển tab không bị khựng chờ `/api/auth/me`, trang tải nội dung ngay lập tức.

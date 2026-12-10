@@ -28,7 +28,7 @@ export async function GET(
   const { ics_token } = await context.params;
 
   const famRes = await query(
-    'SELECT id, name FROM lich_nha.families WHERE ics_token = $1 LIMIT 1',
+    'SELECT id, name, settings FROM lich_nha.families WHERE ics_token = $1 LIMIT 1',
     [ics_token]
   );
   if (famRes.rows.length === 0) {
@@ -39,11 +39,7 @@ export async function GET(
   const fromDate = todayVnIso();
   const toDate = addMonthsIso(fromDate, 24);
 
-  const settingsRes = await query(
-    'SELECT * FROM lich_nha.family_settings WHERE family_id = $1 LIMIT 1',
-    [family.id]
-  );
-  const settings = settingsRes.rows[0] || {};
+  const settings = family.settings || {};
 
   // CHỈ xuất sự kiện 'ca_nha', KHÔNG đưa sự kiện riêng vào đường dẫn chung
   const occRes = await query(
