@@ -121,7 +121,7 @@ export function AppShell({ member, family, children }: AppShellProps) {
         </div>
       </header>
 
-      <main className={`mx-auto px-4 py-5 ${pathname.startsWith('/lich-thang') ? 'max-w-5xl' : 'max-w-3xl'}`}>
+      <main className={`mx-auto px-4 py-5 ${pathname.startsWith('/lich-thang') ? 'max-w-7xl' : 'max-w-3xl'}`}>
         {children}
       </main>
 

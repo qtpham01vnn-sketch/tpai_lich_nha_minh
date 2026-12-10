@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Circle, Plus, Trash2, Mic, Lock, Users } from 'lucide-react';
 import { VnDateInput } from '@/components/VnDateInput';
 import { parseNoteStyle, noteStyleClass } from '@/lib/note-style';
+import { VoiceMicButton } from '@/components/VoiceMicButton';
 
 interface NoteItem {
   id: string;
@@ -75,14 +76,21 @@ export function MyNotesTab({ memberId, isBig }: { memberId: string; isBig: boole
         </p>
 
         <form onSubmit={addNote} className="mt-4 space-y-3">
-          <input
-            type="text"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Cần nhớ việc gì..."
-            aria-label="Nội dung việc vặt"
-            className="min-h-[54px] w-full rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] px-4 py-2 text-xl focus:border-[#9B1C1C] focus:outline-none"
-          />
+          <div className="flex gap-2 min-w-0">
+            <input
+              type="text"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Cần nhớ việc gì..."
+              aria-label="Nội dung việc vặt"
+              className="min-h-[54px] min-w-0 flex-1 rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] px-4 py-2 text-xl focus:border-[#9B1C1C] focus:outline-none"
+            />
+            <VoiceMicButton
+              onResult={(spoken) =>
+                setText((prev) => (prev ? `${prev} ${spoken}` : spoken))
+              }
+            />
+          </div>
 
           <VnDateInput
             label="Ngày làm (không bắt buộc)"

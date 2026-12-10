@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { MemberInfo } from './AppShell';
 import { parseNoteStyle, noteStyleClass } from '@/lib/note-style';
+import { VoiceMicButton } from './VoiceMicButton';
 
 interface HomNayData {
   today: {
@@ -476,9 +477,14 @@ export function TodayScreen({ member }: { member: MemberInfo }) {
             type="text"
             value={newNote}
             onChange={(e) => setNewNote(e.target.value)}
-            placeholder="Thêm việc vặt (bấm micro)..."
+            placeholder="Thêm việc vặt..."
             aria-label="Thêm việc vặt hôm nay"
             className="min-h-[52px] min-w-0 flex-1 rounded-2xl border-2 border-[#E6D5BE] bg-[#FFFDF8] px-3.5 py-2 text-lg text-[#3B2A1A] placeholder:text-[#6B5340]/70 focus:border-[#9B1C1C] focus:outline-none"
+          />
+          <VoiceMicButton
+            onResult={(spoken) =>
+              setNewNote((prev) => (prev ? `${prev} ${spoken}` : spoken))
+            }
           />
           <button
             type="submit"
