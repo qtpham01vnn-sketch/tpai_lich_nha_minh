@@ -37,6 +37,7 @@ interface HomNayData {
     from_name: string;
   } | null;
   unread_letters_count?: number;
+  unread_posts_count?: number;
   greeting: {
     id: string;
     kind: string;
@@ -213,6 +214,26 @@ export function TodayScreen({ member }: { member: MemberInfo }) {
 
   return (
     <div className="space-y-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-xl font-bold text-[#9B1C1C]">Hôm nay của {member.display_name}</p>
+        <Link
+          href="/nha-minh"
+          className="text-base font-semibold text-[#6B5340] underline underline-offset-4 hover:text-[#9B1C1C]"
+        >
+          Xem chung cả nhà
+        </Link>
+      </div>
+
+      {(data.unread_posts_count ?? 0) > 0 && (
+        <Link
+          href="/nha-minh"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-[#C2410C] bg-[#FFFDF8] px-4 py-3 text-[#9B1C1C] font-bold text-base sm:text-lg"
+        >
+          <span>Có {data.unread_posts_count} lời nhắn mới ở Nhà mình</span>
+          <span className="underline shrink-0">Xem ngay</span>
+        </Link>
+      )}
+
       {offlineMode && (
         <div className="flex items-center gap-2 rounded-2xl border border-[#A16207] bg-[#FEF3C7] px-4 py-3 text-base font-medium text-[#78350F]">
           <WifiOff className="h-5 w-5 shrink-0" />

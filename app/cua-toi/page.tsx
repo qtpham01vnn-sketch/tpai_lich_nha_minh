@@ -2,7 +2,8 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { CalendarHeart, Users, StickyNote, Mail, Settings } from 'lucide-react';
+import { CalendarHeart, Users, StickyNote, Mail, Settings, BookOpen } from 'lucide-react';
+import Link from 'next/link';
 import { AuthGuard } from '@/components/AuthGuard';
 import { MyEventsTab } from '@/components/cua-toi/MyEventsTab';
 import { MyContactsTab } from '@/components/cua-toi/MyContactsTab';
@@ -77,6 +78,19 @@ function CuaToiInner({
       {tab === 'ghi-chu' && <MyNotesTab memberId={member.id} isBig={member.big_text} />}
       {tab === 'thu-tay' && <MyLettersTab />}
       {tab === 'cai-dat' && <MySettingsTab member={member} reloadSession={reloadSession} />}
+
+      <div className="pt-2">
+        <Link
+          href="/huong-dan"
+          className="touch-btn flex items-center justify-between rounded-2xl border border-[#E6D5BE] bg-[#FFFDF8] px-4 py-3 text-lg font-semibold text-[#9B1C1C] hover:bg-[#F7ECDA]"
+        >
+          <span className="inline-flex items-center gap-2">
+            <BookOpen className="h-5 w-5" />
+            <span>Hướng dẫn sử dụng</span>
+          </span>
+          <span className="text-base underline">Mở đọc</span>
+        </Link>
+      </div>
     </div>
   );
 }

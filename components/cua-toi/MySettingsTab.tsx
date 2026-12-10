@@ -24,20 +24,38 @@ export function MySettingsTab({
 }) {
   const [bigText, setBigText] = useState(Boolean(member.big_text));
   const [color, setColor] = useState(member.color || '#92400E');
-  const [pin, setPin] = useState('');
+  const [currentPin, setCurrentPin] = useState('');
+  const [newPin, setNewPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
   const [msg, setMsg] = useState('');
+  const [isErr, setIsErr] = useState(false);
 
   async function savePersonal(e: React.FormEvent) {
     e.preventDefault();
     setMsg('');
+    setIsErr(false);
+
     const payload: Record<string, any> = { big_text: bigText, color };
-    if (pin.trim()) {
-      if (!/^\d{4}$/.test(pin.trim())) {
-        setMsg('Mã riêng phải gồm đúng 4 chữ số.');
+    if (newPin.trim() || confirmPin.trim()) {
+      if (!/^\d{4}$/.test(newPin.trim())) {
+        setIsErr(true);
+        setMsg('Mã riêng mới phải gồm đúng 4 chữ số.');
         return;
       }
-      payload.pin = pin.trim();
+      if (newPin.trim() !== confirmPin.trim()) {
+        setIsErr(true);
+        setMsg('Hai lần nhập mã riêng mới chưa giống nhau.');
+        return;
+      }
+      if (member.has_pin && !/^\d{4}$/.test(currentPin.trim())) {
+        setIsErr(true);
+        setMsg('Vui lòng nhập mã riêng cũ (4 số) để đổi mã.');
+        return;
+      }
+      payload.pin = newPin.trim();
+      if (member.has_pin) payload.current_pin = currentPin.trim();
     }
+
     const res = await fetch('/api/cua-toi/settings', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -45,24 +63,42 @@ export function MySettingsTab({
     });
     const data = await res.json();
     if (res.ok) {
-      setPin('');
+      setCurrentPin('');
+      setNewPin('');
+      setConfirmPin('');
+      setIsErr(false);
       setMsg('Đã lưu cài đặt cá nhân.');
       reloadSession();
     } else {
+      setIsErr(true);
       setMsg(data.error || 'Chưa lưu được.');
     }
   }
 
   async function clearPin() {
     setMsg('');
+    setIsErr(false);
+    if (!/^\d{4}$/.test(currentPin.trim())) {
+      setIsErr(true);
+      setMsg('Vui lòng nhập mã riêng cũ (4 số) vào ô trên trước khi bấm Bỏ mã riêng.');
+      return;
+    }
     const res = await fetch('/api/cua-toi/settings', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pin: null }),
+      body: JSON.stringify({ pin: null, current_pin: currentPin.trim() }),
     });
+    const data = await res.json();
     if (res.ok) {
+      setCurrentPin('');
+      setNewPin('');
+      setConfirmPin('');
+      setIsErr(false);
       setMsg('Đã bỏ mã riêng 4 số.');
       reloadSession();
+    } else {
+      setIsErr(true);
+      setMsg(data.error || 'Chưa bỏ được mã riêng.');
     }
   }
 
@@ -74,7 +110,13 @@ export function MySettingsTab({
   return (
     <div className="space-y-5">
       {msg && (
-        <div className="rounded-2xl border border-[#166534] bg-[#DCFCE7] px-4 py-3 text-lg font-semibold text-[#166534]">
+        <div
+          className={`rounded-2xl border px-4 py-3 text-lg font-semibold ${
+            isErr
+              ? 'border-[#9B1C1C] bg-[#FEE2E2] text-[#9B1C1C]'
+              : 'border-[#166534] bg-[#DCFCE7] text-[#166534]'
+          }`}
+        >
           {msg}
         </div>
       )}
@@ -119,20 +161,54 @@ export function MySettingsTab({
         <div className="border-t border-[#E6D5BE] pt-4 space-y-3">
           <h2 className="flex items-center gap-2 text-xl font-bold text-[#3B2A1A]">
             <Lock className="h-5 w-5 text-[#9B1C1C]" />
-            <span>Mã riêng 4 số ({member.has_pin ? 'Đang bật' : 'Chưa đặt'})</span>
+            <span>Mã riêng 4 số (mật khẩu riêng) · {member.has_pin ? 'Đang bật' : 'Chưa đặt'}</span>
           </h2>
           <p className="text-base text-[#6B5340]">
             Đặt mã riêng 4 số để chỉ mình bạn chọn tên mình vào xem được phần riêng tư.
           </p>
-          <input
-            type="password"
-            inputMode="numeric"
-            maxLength={4}
-            placeholder={member.has_pin ? 'Nhập 4 số mới để đổi' : 'Nhập 4 số để đặt mã riêng'}
-            value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-            className="min-h-[48px] w-full rounded-xl border border-[#E6D5BE] bg-[#FFF8EC] px-3 text-lg"
-          />
+
+          {member.has_pin && (
+            <div>
+              <label className="block text-sm font-semibold mb-1">Mã riêng cũ (4 số)</label>
+              <input
+                type="password"
+                inputMode="numeric"
+                maxLength={4}
+                placeholder="Nhập mã cũ"
+                value={currentPin}
+                onChange={(e) => setCurrentPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                className="min-h-[48px] w-full rounded-xl border border-[#E6D5BE] bg-[#FFF8EC] px-3 text-lg"
+              />
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-semibold mb-1">Mã riêng mới (4 số)</label>
+              <input
+                type="password"
+                inputMode="numeric"
+                maxLength={4}
+                placeholder="Nhập 4 số mới"
+                value={newPin}
+                onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                className="min-h-[48px] w-full rounded-xl border border-[#E6D5BE] bg-[#FFF8EC] px-3 text-lg"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold mb-1">Nhập lại mã mới</label>
+              <input
+                type="password"
+                inputMode="numeric"
+                maxLength={4}
+                placeholder="Nhập lại 4 số mới"
+                value={confirmPin}
+                onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                className="min-h-[48px] w-full rounded-xl border border-[#E6D5BE] bg-[#FFF8EC] px-3 text-lg"
+              />
+            </div>
+          </div>
+
           {member.has_pin && (
             <button
               type="button"

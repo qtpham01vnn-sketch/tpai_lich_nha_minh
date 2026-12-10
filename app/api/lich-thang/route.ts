@@ -30,6 +30,19 @@ export async function GET(req: NextRequest) {
     [session.family.id, fromDate, toDate, session.member.id]
   );
 
+  const notesRes = await query(
+    `SELECT q.id, q.text, q.due_date::text, q.done, q.visibility, q.member_id,
+            COALESCE(m.color, '#6B5340') AS author_color, m.display_name AS author_name
+     FROM lich_nha.quick_notes q
+     LEFT JOIN lich_nha.members m ON m.id = q.member_id
+     WHERE q.family_id = $1
+       AND q.due_date >= $2::date
+       AND q.due_date <= $3::date
+       AND (q.visibility = 'ca_nha' OR q.member_id = $4)
+     ORDER BY q.done ASC, q.created_at DESC`,
+    [session.family.id, fromDate, toDate, session.member.id]
+  );
+
   const occsByDay = new Map<string, any[]>();
   for (const row of occRes.rows) {
     const arr = occsByDay.get(row.solar_date) || [];
@@ -37,11 +50,18 @@ export async function GET(req: NextRequest) {
     occsByDay.set(row.solar_date, arr);
   }
 
+  const notesByDay = new Map<string, any[]>();
+  for (const row of notesRes.rows) {
+    const arr = notesByDay.get(row.due_date) || [];
+    arr.push(row);
+    notesByDay.set(row.due_date, arr);
+  }
+
   const days = [];
   for (let d = 1; d <= daysInMonth; d++) {
     const iso = toIsoDate({ day: d, month, year });
     const l = solarToLunar(d, month, year);
-    const weekday = new Date(Date.UTC(year, month - 1, d)).getUTCDay(); // 0=CN, 1=T2
+    const weekday = new Date(Date.UTC(year, month - 1, d)).getUTCDay();
     days.push({
       day: d,
       iso,
@@ -51,6 +71,7 @@ export async function GET(req: NextRequest) {
       lunar_leap: l.leap,
       lunar_short: l.day === 1 ? `${l.day}/${l.month}` : `${l.day}`,
       occurrences: occsByDay.get(iso) || [],
+      notes: notesByDay.get(iso) || [],
     });
   }
 

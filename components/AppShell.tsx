@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Sun, CalendarDays, UserCircle2, BookOpen, ShieldCheck } from 'lucide-react';
+import { Sun, CalendarDays, UserCircle2, HelpCircle, ShieldCheck, Home } from 'lucide-react';
 
 export interface MemberInfo {
   id: string;
@@ -41,9 +41,9 @@ export function AppShell({ member, family, children }: AppShellProps) {
 
   const navItems = [
     { href: '/', label: 'Hôm nay', icon: Sun },
+    { href: '/nha-minh', label: 'Nhà mình', icon: Home },
     { href: '/lich-thang', label: 'Lịch tháng', icon: CalendarDays },
     { href: '/cua-toi', label: 'Của tôi', icon: UserCircle2 },
-    { href: '/huong-dan', label: 'Hướng dẫn', icon: BookOpen },
     ...(member.role === 'admin'
       ? [{ href: '/quan-ly-nha', label: 'Quản lý nhà', icon: ShieldCheck }]
       : []),
@@ -70,13 +70,22 @@ export function AppShell({ member, family, children }: AppShellProps) {
     <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#FFF8EC] text-[#3B2A1A] pb-24 md:pb-10">
       <header className="sticky top-0 z-30 border-b border-[#E6D5BE] bg-[#FFF8EC]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-5xl flex-col gap-2.5 px-4 py-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Link href="/" className="text-xl sm:text-2xl font-bold tracking-tight text-[#9B1C1C]">
               TPAI Lịch nhà mình
             </Link>
-            <p className="text-sm sm:text-base font-medium text-[#6B5340]">
-              {family.name} · Chào {member.display_name}
-            </p>
+            <div className="flex items-center gap-3">
+              <p className="text-sm sm:text-base font-medium text-[#6B5340]">
+                {family.name} · Chào {member.display_name}
+              </p>
+              <Link
+                href="/huong-dan"
+                className="hidden md:inline-flex items-center gap-1 rounded-xl border border-[#E6D5BE] bg-[#FFFDF8] px-3 py-1.5 text-sm font-semibold text-[#9B1C1C] hover:bg-[#F7ECDA]"
+              >
+                <HelpCircle className="h-4 w-4" />
+                <span>Hướng dẫn</span>
+              </Link>
+            </div>
           </div>
           <nav aria-label="Điều hướng máy tính" className="hidden md:flex items-center gap-2 flex-wrap">
             {navItems.map((item) => {

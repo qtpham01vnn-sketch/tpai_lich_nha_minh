@@ -52,7 +52,7 @@ Nhập sai mã 5 lần thì app khóa 15 phút cho an toàn. Đợi một chút 
 
 ---
 
-## 4. Màn hình Hôm nay (màn hình chính)
+## 4. Màn hình Hôm nay và trang Nhà mình
 
 Mở app là thấy màn hình này. Từ trên xuống:
 
@@ -64,6 +64,15 @@ Mở app là thấy màn hình này. Từ trên xuống:
 | **Đếm ngày** | Ví dụ: "Ba Mẹ đã bên nhau ... năm ... ngày", "Còn ... ngày nữa là Tết". |
 | **Dịp trong 3 ngày tới** | Các thẻ màu báo dịp sắp tới. **Đỏ** = hôm nay, **cam** = ngày mai, **vàng** = 2-3 ngày nữa. Bấm vào thẻ để xem chi tiết. |
 | **Việc vặt hôm nay** | Việc lặt vặt cần làm hôm nay và việc **quá hạn** (chữ đỏ). Bấm ô vuông để đánh dấu đã xong. |
+
+**Hôm nay là màn hình của riêng mình** (dịp chung của nhà + việc riêng của mình). Muốn xem **chung cả nhà** thì bấm **Nhà mình** trên menu:
+
+| Khối trong Nhà mình | Ý nghĩa |
+|---|---|
+| **Dịp chung 30 ngày tới** | Giỗ, cúng, lễ, sinh nhật người trong nhà sắp tới. |
+| **Việc chung cả nhà** | Việc ai cũng cần biết ("Chủ nhật dọn nhà", "Mua gạo"). Ai làm xong thì bấm ô vuông. |
+| **Bảng nhắn gia đình** | Viết vài chữ cho cả nhà đọc ("Tối nay con về trễ", "Mẹ ơi cuối tuần con về"). Đọc rồi thì bấm **tim**. |
+| **Thành viên** | Ai trong nhà, sinh nhật sắp tới của từng người. |
 
 ---
 
@@ -90,6 +99,12 @@ Cách dùng:
 - Ngày có **chấm màu** là ngày có dịp (cúng, giỗ, sinh nhật...).
 - Bấm vào một ngày để xem ngày đó có gì.
 - Bấm **Trước** / **Sau** để xem tháng khác.
+
+**Ghi chú thẳng vào một ngày:**
+1. Bấm vào ngày muốn ghi (ví dụ ngày 20).
+2. Ở khung ngày bên dưới, gõ vài chữ vào ô **Ghi chú ngày này** (hoặc bấm micro trên bàn phím để nói), ví dụ "Đi đám cưới con chị Hai".
+3. Chọn **Chỉ mình tôi** hay **Cả nhà thấy**, bấm **Lưu ghi chú**.
+4. Ngày đó có chấm màu. Đến đúng ngày, ghi chú hiện ở màn Hôm nay. Ghi trên máy tính thì điện thoại cũng thấy, vì dữ liệu lưu trên mạng.
 
 ---
 
@@ -134,7 +149,7 @@ Mỗi người trong nhà có một trang riêng, bấm **Của tôi** trên men
 **e. Cài đặt của tôi:**
 - **Chữ to:** bật thì chữ, nút to hơn. Menu vẫn đầy đủ như mọi người.
 - **Màu của tôi:** ngày riêng của mình hiện chấm màu này trên Lịch tháng.
-- **Mã riêng 4 số:** đặt để giữ phần riêng của mình. Quên thì nhờ Ba xóa mã rồi đặt lại. Ba xóa mã được nhưng **không xem được** phần riêng của mình.
+- **Mã riêng 4 số (mật khẩu riêng):** vào Của tôi > Cài đặt của tôi > Mã riêng 4 số để **đặt, đổi hoặc bỏ**. Đổi thì nhập mã cũ rồi mã mới. Đặt để giữ phần riêng của mình. Quên thì nhờ Ba xóa mã rồi đặt lại. Ba xóa mã được nhưng **không xem được** phần riêng của mình.
 - **Đổi người dùng:** khi máy dùng chung, đổi sang tên người khác.
 
 **Ai thấy gì?** Phần riêng (ngày riêng, người quen, ghi chú riêng, thư) **chỉ chủ nhân thấy, kể cả Ba cũng không thấy**. Phần chung (cúng, giỗ, sinh nhật người trong nhà, việc chung) cả nhà thấy.

@@ -2,8 +2,30 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  CheckCircle2,
+  Circle,
+  Lock,
+  Users,
+  Trash2,
+  Pencil,
+  Save,
+  Mic,
+} from 'lucide-react';
 import { AuthGuard } from '@/components/AuthGuard';
+
+interface NoteOnDay {
+  id: string;
+  text: string;
+  due_date: string;
+  done: boolean;
+  visibility: 'rieng' | 'ca_nha';
+  member_id: string | null;
+  author_color: string;
+  author_name: string | null;
+}
 
 interface DayCell {
   day: number;
@@ -23,6 +45,7 @@ interface DayCell {
     visibility?: 'rieng' | 'ca_nha';
     owner_member_id?: string | null;
   }>;
+  notes: NoteOnDay[];
 }
 
 function LichThangInner() {
@@ -30,24 +53,38 @@ function LichThangInner() {
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [days, setDays] = useState<DayCell[]>([]);
-  const [selected, setSelected] = useState<DayCell | null>(null);
+  const [selectedIso, setSelectedIso] = useState<string>('');
   const [memberId, setMemberId] = useState<string>('');
   const [memberColor, setMemberColor] = useState<string>('#BE185D');
 
+  const [noteText, setNoteText] = useState('');
+  const [noteVisibility, setNoteVisibility] = useState<'rieng' | 'ca_nha'>('rieng');
+  const [saving, setSaving] = useState(false);
+
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [editingText, setEditingText] = useState('');
+
+  async function loadMonth(keepIso?: string) {
+    const res = await fetch(`/api/lich-thang?year=${year}&month=${month}`, { cache: 'no-store' });
+    const d = await res.json();
+    const list: DayCell[] = d.days || [];
+    setDays(list);
+    if (d.member_id) setMemberId(d.member_id);
+    if (d.member_color) setMemberColor(d.member_color);
+
+    const targetIso = keepIso || selectedIso || now.toISOString().slice(0, 10);
+    const match = list.find((x) => x.iso === targetIso);
+    setSelectedIso(match ? match.iso : list[0]?.iso || '');
+  }
+
   useEffect(() => {
-    fetch(`/api/lich-thang?year=${year}&month=${month}`, { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((d) => {
-        setDays(d.days || []);
-        if (d.member_id) setMemberId(d.member_id);
-        if (d.member_color) setMemberColor(d.member_color);
-        const todayIso = now.toISOString().slice(0, 10);
-        const match = (d.days || []).find((x: DayCell) => x.iso === todayIso);
-        setSelected(match || d.days?.[0] || null);
-      });
+    loadMonth();
   }, [year, month]);
 
+  const selected = days.find((d) => d.iso === selectedIso) || null;
+
   function prevMonth() {
+    setSelectedIso('');
     if (month === 1) {
       setMonth(12);
       setYear((y) => y - 1);
@@ -57,6 +94,7 @@ function LichThangInner() {
   }
 
   function nextMonth() {
+    setSelectedIso('');
     if (month === 12) {
       setMonth(1);
       setYear((y) => y + 1);
@@ -65,7 +103,56 @@ function LichThangInner() {
     }
   }
 
-  // Canh thứ 2 đầu tuần: weekday 1 -> offset 0, ..., 0 (CN) -> offset 6
+  async function handleSaveNote(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selected || !noteText.trim()) return;
+    setSaving(true);
+    try {
+      const res = await fetch('/api/ghi-chu', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: noteText.trim(),
+          due_date: selected.iso,
+          visibility: noteVisibility,
+        }),
+      });
+      if (res.ok) {
+        setNoteText('');
+        setNoteVisibility('rieng');
+        await loadMonth(selected.iso);
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function toggleNote(note: NoteOnDay) {
+    await fetch(`/api/ghi-chu/${note.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ done: !note.done }),
+    });
+    await loadMonth(selected?.iso);
+  }
+
+  async function saveEditNote(id: string) {
+    if (!editingText.trim()) return;
+    await fetch(`/api/ghi-chu/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: editingText.trim() }),
+    });
+    setEditingNoteId(null);
+    setEditingText('');
+    await loadMonth(selected?.iso);
+  }
+
+  async function deleteNote(id: string) {
+    await fetch(`/api/ghi-chu/${id}`, { method: 'DELETE' });
+    await loadMonth(selected?.iso);
+  }
+
   const firstWeekday = days[0]?.weekday ?? 1;
   const leadingBlanks = firstWeekday === 0 ? 6 : firstWeekday - 1;
 
@@ -111,8 +198,8 @@ function LichThangInner() {
               <button
                 key={d.iso}
                 type="button"
-                onClick={() => setSelected(d)}
-                className={`min-h-[58px] sm:min-h-[68px] min-w-0 flex flex-col items-center justify-between rounded-xl sm:rounded-2xl border p-1 transition ${
+                onClick={() => setSelectedIso(d.iso)}
+                className={`min-h-[60px] sm:min-h-[70px] min-w-0 flex flex-col items-center justify-between rounded-xl sm:rounded-2xl border p-1 transition ${
                   isSelected
                     ? 'border-2 border-[#9B1C1C] bg-[#F7ECDA]'
                     : 'border-[#E6D5BE] bg-[#FFF8EC]/60 hover:bg-[#F7ECDA]/60'
@@ -126,8 +213,8 @@ function LichThangInner() {
                 >
                   {d.lunar_short}
                 </span>
-                <div className="flex flex-wrap justify-center gap-1 min-h-[8px]">
-                  {d.occurrences.slice(0, 3).map((occ) => {
+                <div className="flex flex-wrap justify-center gap-0.5 min-h-[8px]">
+                  {d.occurrences.slice(0, 2).map((occ) => {
                     const dotColor =
                       occ.visibility === 'rieng' && occ.owner_member_id === memberId
                         ? memberColor
@@ -140,6 +227,15 @@ function LichThangInner() {
                       />
                     );
                   })}
+                  {d.notes.slice(0, 2).map((n) => (
+                    <span
+                      key={n.id}
+                      className="h-2 w-2 rounded-[2px]"
+                      style={{
+                        backgroundColor: n.visibility === 'ca_nha' ? '#6B5340' : n.author_color || memberColor,
+                      }}
+                    />
+                  ))}
                 </div>
               </button>
             );
@@ -163,25 +259,28 @@ function LichThangInner() {
             <span className="h-2.5 w-2.5 rounded-full bg-[#A16207]" />
             <span>Cúng / Lễ</span>
           </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-[2px] bg-[#6B5340]" />
+            <span>Ghi chú</span>
+          </span>
         </div>
       </div>
 
       {selected && (
-        <section className="rounded-3xl border-2 border-[#E6D5BE] bg-[#FFFDF8] p-5">
-          <h2 className="text-xl font-bold text-[#3B2A1A]">
+        <section className="space-y-4 rounded-3xl border-2 border-[#E6D5BE] bg-[#FFFDF8] p-4 sm:p-5">
+          <h2 className="text-xl font-bold text-[#9B1C1C]">
             Ngày {selected.day}/{month}/{year} (Âm: {selected.lunar_day}/{selected.lunar_month}
             {selected.lunar_leap ? ' nhuận' : ''})
           </h2>
 
-          {selected.occurrences.length === 0 ? (
-            <p className="mt-2 text-lg text-[#6B5340]">Ngày này không có sự kiện nào.</p>
-          ) : (
-            <div className="mt-3 space-y-2.5">
+          {/* Dịp trong ngày */}
+          {selected.occurrences.length > 0 && (
+            <div className="space-y-2">
               {selected.occurrences.map((occ) => (
                 <Link
                   key={occ.id}
                   href={`/dip/${occ.id}`}
-                  className="block rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] p-4 hover:bg-[#F7ECDA]"
+                  className="block rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] p-3.5 hover:bg-[#F7ECDA]"
                 >
                   <p className="text-xl font-bold text-[#9B1C1C]">{occ.title}</p>
                   <p className="text-base text-[#6B5340]">{occ.lunar_label}</p>
@@ -189,6 +288,153 @@ function LichThangInner() {
               ))}
             </div>
           )}
+
+          {/* Ghi chú của ngày */}
+          <div className="space-y-2.5 border-t border-[#E6D5BE] pt-3">
+            <h3 className="text-lg font-bold text-[#3B2A1A]">
+              Ghi chú ngày này ({selected.notes.length})
+            </h3>
+
+            {selected.notes.map((n) => {
+              const isOwner = n.member_id === memberId;
+              const isEditing = editingNoteId === n.id;
+              return (
+                <div
+                  key={n.id}
+                  className="rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] p-3 space-y-2"
+                >
+                  {isEditing ? (
+                    <div className="flex gap-2 min-w-0">
+                      <input
+                        type="text"
+                        value={editingText}
+                        onChange={(e) => setEditingText(e.target.value)}
+                        className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[#E6D5BE] bg-white px-3 text-lg"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => saveEditNote(n.id)}
+                        className="touch-btn shrink-0 inline-flex items-center gap-1 rounded-xl bg-[#166534] px-3 py-2 text-base font-semibold text-white"
+                      >
+                        <Save className="h-4 w-4" />
+                        <span>Lưu</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex items-start justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleNote(n)}
+                        className="touch-btn flex flex-1 items-start gap-2.5 text-left min-w-0"
+                      >
+                        {n.done ? (
+                          <CheckCircle2 className="h-6 w-6 mt-0.5 shrink-0 text-[#166534]" />
+                        ) : (
+                          <Circle className="h-6 w-6 mt-0.5 shrink-0 text-[#9B1C1C]" />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className={`text-lg font-medium break-words ${
+                              n.done ? 'line-through text-[#6B5340]' : 'text-[#3B2A1A]'
+                            }`}
+                          >
+                            {n.text}
+                          </p>
+                          <p className="text-xs text-[#6B5340] inline-flex items-center gap-1">
+                            {n.visibility === 'rieng' ? (
+                              <>
+                                <Lock className="h-3 w-3" /> Chỉ mình tôi
+                              </>
+                            ) : (
+                              <>
+                                <Users className="h-3 w-3" /> Cả nhà thấy ({n.author_name || 'Nhà mình'})
+                              </>
+                            )}
+                          </p>
+                        </div>
+                      </button>
+
+                      {isOwner && (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingNoteId(n.id);
+                              setEditingText(n.text);
+                            }}
+                            className="touch-btn inline-flex items-center gap-1 rounded-xl border border-[#E6D5BE] bg-white px-2.5 py-1.5 text-sm font-semibold text-[#3B2A1A]"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                            <span>Sửa</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteNote(n.id)}
+                            className="touch-btn inline-flex items-center gap-1 rounded-xl border border-[#E6D5BE] bg-white px-2.5 py-1.5 text-sm font-semibold text-[#9B1C1C]"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>Xóa</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {/* Form thêm ghi chú thẳng vào ngày */}
+            <form onSubmit={handleSaveNote} className="space-y-3 pt-1">
+              <p className="flex items-center gap-1.5 text-sm text-[#6B5340]">
+                <Mic className="h-4 w-4 shrink-0" />
+                <span>Ghi chú ngày này (bấm micro trên bàn phím để nói)</span>
+              </p>
+              <input
+                type="text"
+                value={noteText}
+                onChange={(e) => setNoteText(e.target.value)}
+                placeholder="Ghi chú ngày này..."
+                aria-label="Ghi chú ngày này"
+                className="min-h-[50px] w-full rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] px-3.5 py-2 text-lg focus:border-[#9B1C1C] focus:outline-none"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setNoteVisibility('rieng')}
+                    className={`touch-btn inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-sm sm:text-base font-semibold ${
+                      noteVisibility === 'rieng'
+                        ? 'border-[#9B1C1C] bg-[#F7ECDA] text-[#9B1C1C]'
+                        : 'border-[#E6D5BE] bg-[#FFF8EC]'
+                    }`}
+                  >
+                    <Lock className="h-4 w-4" />
+                    <span>Chỉ mình tôi</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNoteVisibility('ca_nha')}
+                    className={`touch-btn inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-sm sm:text-base font-semibold ${
+                      noteVisibility === 'ca_nha'
+                        ? 'border-[#9B1C1C] bg-[#F7ECDA] text-[#9B1C1C]'
+                        : 'border-[#E6D5BE] bg-[#FFF8EC]'
+                    }`}
+                  >
+                    <Users className="h-4 w-4" />
+                    <span>Cả nhà thấy</span>
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={saving || !noteText.trim()}
+                  className="touch-btn w-full sm:w-auto rounded-2xl bg-[#9B1C1C] px-5 py-2.5 text-lg font-bold text-[#FFF8EC] disabled:opacity-50"
+                >
+                  {saving ? 'Đang lưu...' : 'Lưu ghi chú'}
+                </button>
+              </div>
+            </form>
+          </div>
         </section>
       )}
     </div>

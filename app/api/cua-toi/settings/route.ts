@@ -35,12 +35,30 @@ export async function PATCH(req: NextRequest) {
   }
 
   if (body.pin !== undefined) {
+    const mRes = await query('SELECT pin_hash FROM lich_nha.members WHERE id = $1', [
+      session.member.id,
+    ]);
+    const existingHash = mRes.rows[0]?.pin_hash;
+
+    // Nếu đã có mã riêng thì bắt buộc nhập đúng mã cũ mới được đổi hoặc bỏ
+    if (existingHash) {
+      const oldPin = String(body.current_pin || '').trim();
+      if (!/^\d{4}$/.test(oldPin)) {
+        return NextResponse.json({ error: 'Vui lòng nhập mã riêng cũ (4 số).' }, { status: 400 });
+      }
+      const ok = await bcrypt.compare(oldPin, existingHash);
+      if (!ok) {
+        await new Promise((r) => setTimeout(r, 1000));
+        return NextResponse.json({ error: 'Mã riêng cũ chưa đúng.' }, { status: 401 });
+      }
+    }
+
     if (body.pin === null || body.pin === '') {
       await query('UPDATE lich_nha.members SET pin_hash = NULL WHERE id = $1', [session.member.id]);
     } else {
       const pinStr = String(body.pin).trim();
       if (!/^\d{4}$/.test(pinStr)) {
-        return NextResponse.json({ error: 'Mã riêng phải gồm đúng 4 chữ số.' }, { status: 400 });
+        return NextResponse.json({ error: 'Mã riêng mới phải gồm đúng 4 chữ số.' }, { status: 400 });
       }
       const hash = await bcrypt.hash(pinStr, 10);
       await query('UPDATE lich_nha.members SET pin_hash = $1 WHERE id = $2', [

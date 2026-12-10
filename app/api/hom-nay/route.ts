@@ -70,6 +70,19 @@ export async function GET(req: NextRequest) {
   );
   const unread_letters_count = unreadRes.rows[0]?.cnt ?? 0;
 
+  // Đếm lời nhắn mới trên Bảng nhắn gia đình chưa tim
+  const unreadPostsRes = await query(
+    `SELECT count(*)::int AS cnt
+     FROM lich_nha.family_posts
+     WHERE family_id = $1
+       AND is_birthday_box_for IS NULL
+       AND member_id <> $2
+       AND NOT ($2::uuid = ANY(hearts))
+       AND created_at >= now() - interval '7 days'`,
+    [family.id, member.id]
+  );
+  const unread_posts_count = unreadPostsRes.rows[0]?.cnt ?? 0;
+
   // 2. Các dịp trong 3 ngày tới (lọc quyền xem ở máy chủ!)
   const endStr = addDaysStr(todayStr, 3);
   const occRes = await query(
@@ -231,6 +244,7 @@ export async function GET(req: NextRequest) {
     weather: weatherText,
     letter,
     unread_letters_count,
+    unread_posts_count,
     greeting,
     counters: {
       couple: coupleDuration,
