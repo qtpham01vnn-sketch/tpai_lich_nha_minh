@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Circle, Plus, Trash2, Mic, Lock, Users } from 'lucide-react';
 import { VnDateInput } from '@/components/VnDateInput';
+import { parseNoteStyle, noteStyleClass } from '@/lib/note-style';
 
 interface NoteItem {
   id: string;
@@ -115,6 +116,7 @@ export function MyNotesTab({ memberId, isBig }: { memberId: string; isBig: boole
       <div className="space-y-2.5">
         {notes.map((n) => {
           const isOwner = n.member_id === memberId;
+          const parsed = parseNoteStyle(n.text);
           return (
             <div
               key={n.id}
@@ -131,8 +133,11 @@ export function MyNotesTab({ memberId, isBig }: { memberId: string; isBig: boole
                   <Circle className={`${isBig ? 'h-8 w-8' : 'h-7 w-7'} shrink-0 text-[#9B1C1C]`} />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className={`text-xl font-medium break-words ${n.done ? 'line-through text-[#6B5340]' : 'text-[#3B2A1A]'}`}>
-                    {n.text}
+                  <p
+                    style={n.done ? undefined : { color: parsed.color }}
+                    className={`text-xl break-words ${noteStyleClass(parsed.fontStyle)} ${n.done ? 'line-through text-[#6B5340]' : ''}`}
+                  >
+                    {parsed.text}
                   </p>
                   <div className="flex flex-wrap items-center gap-2 text-sm text-[#6B5340]">
                     {n.due_date && <span>Ngày: {n.due_date.split('-').reverse().join('/')}</span>}

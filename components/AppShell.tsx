@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Sun, CalendarDays, UserCircle2, HelpCircle, ShieldCheck, Home } from 'lucide-react';
+import { Sun, CalendarDays, UserCircle2, HelpCircle, ShieldCheck, Home, LogOut } from 'lucide-react';
 
 export interface MemberInfo {
   id: string;
@@ -74,7 +74,7 @@ export function AppShell({ member, family, children }: AppShellProps) {
             <Link href="/" className="text-xl sm:text-2xl font-bold tracking-tight text-[#9B1C1C]">
               TPAI Lịch nhà mình
             </Link>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               <p className="text-sm sm:text-base font-medium text-[#6B5340]">
                 {family.name} · Chào {member.display_name}
               </p>
@@ -85,6 +85,17 @@ export function AppShell({ member, family, children }: AppShellProps) {
                 <HelpCircle className="h-4 w-4" />
                 <span>Hướng dẫn</span>
               </Link>
+              <button
+                type="button"
+                onClick={async () => {
+                  await fetch('/api/auth/logout', { method: 'POST' });
+                  window.location.href = '/';
+                }}
+                className="inline-flex items-center gap-1 rounded-xl border border-[#E6D5BE] bg-[#FFFDF8] px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#6B5340] hover:bg-[#FEE2E2] hover:text-[#9B1C1C]"
+              >
+                <LogOut className="h-4 w-4 shrink-0" />
+                <span>Đăng xuất</span>
+              </button>
             </div>
           </div>
           <nav aria-label="Điều hướng máy tính" className="hidden md:flex items-center gap-2 flex-wrap">
@@ -110,7 +121,9 @@ export function AppShell({ member, family, children }: AppShellProps) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-5">{children}</main>
+      <main className={`mx-auto px-4 py-5 ${pathname.startsWith('/lich-thang') ? 'max-w-5xl' : 'max-w-3xl'}`}>
+        {children}
+      </main>
 
       {/* Thanh điều hướng dưới đáy cho điện thoại: tối đa 5 nút, vừa khít 360px */}
       <nav

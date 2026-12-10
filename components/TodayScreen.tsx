@@ -16,6 +16,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import type { MemberInfo } from './AppShell';
+import { parseNoteStyle, noteStyleClass } from '@/lib/note-style';
 
 interface HomNayData {
   today: {
@@ -492,6 +493,7 @@ export function TodayScreen({ member }: { member: MemberInfo }) {
         <div className="space-y-2">
           {data.quick_notes.map((note) => {
             const isOverdue = Boolean(note.due_date && note.due_date < data.today.solar_date && !note.done);
+            const parsed = parseNoteStyle(note.text);
             return (
               <button
                 key={note.id}
@@ -512,11 +514,12 @@ export function TodayScreen({ member }: { member: MemberInfo }) {
                 )}
                 <div className="min-w-0 flex-1">
                   <span
-                    className={`block break-words text-xl font-medium ${
-                      note.done ? 'line-through text-[#6B5340]' : 'text-[#3B2A1A]'
+                    style={note.done ? undefined : { color: parsed.color }}
+                    className={`block break-words text-xl ${noteStyleClass(parsed.fontStyle)} ${
+                      note.done ? 'line-through text-[#6B5340]' : ''
                     }`}
                   >
-                    {note.text}
+                    {parsed.text}
                   </span>
                   {isOverdue && (
                     <span className="inline-block mt-0.5 text-sm font-bold text-[#9B1C1C]">

@@ -15,6 +15,14 @@ import {
   Mic,
 } from 'lucide-react';
 import { AuthGuard } from '@/components/AuthGuard';
+import {
+  NOTE_TEXT_COLORS,
+  NOTE_FONT_STYLES,
+  type NoteFontStyle,
+  encodeNoteStyle,
+  parseNoteStyle,
+  noteStyleClass,
+} from '@/lib/note-style';
 
 interface NoteOnDay {
   id: string;
@@ -58,11 +66,15 @@ function LichThangInner() {
   const [memberColor, setMemberColor] = useState<string>('#BE185D');
 
   const [noteText, setNoteText] = useState('');
+  const [noteColor, setNoteColor] = useState<string>('#3B2A1A');
+  const [noteStyle, setNoteStyle] = useState<NoteFontStyle>('normal');
   const [noteVisibility, setNoteVisibility] = useState<'rieng' | 'ca_nha'>('rieng');
   const [saving, setSaving] = useState(false);
 
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState('');
+  const [editingColor, setEditingColor] = useState<string>('#3B2A1A');
+  const [editingStyle, setEditingStyle] = useState<NoteFontStyle>('normal');
 
   async function loadMonth(keepIso?: string) {
     const res = await fetch(`/api/lich-thang?year=${year}&month=${month}`, { cache: 'no-store' });
@@ -108,17 +120,20 @@ function LichThangInner() {
     if (!selected || !noteText.trim()) return;
     setSaving(true);
     try {
+      const encoded = encodeNoteStyle(noteText.trim(), noteColor, noteStyle);
       const res = await fetch('/api/ghi-chu', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          text: noteText.trim(),
+          text: encoded,
           due_date: selected.iso,
           visibility: noteVisibility,
         }),
       });
       if (res.ok) {
         setNoteText('');
+        setNoteColor('#3B2A1A');
+        setNoteStyle('normal');
         setNoteVisibility('rieng');
         await loadMonth(selected.iso);
       }
@@ -138,10 +153,11 @@ function LichThangInner() {
 
   async function saveEditNote(id: string) {
     if (!editingText.trim()) return;
+    const encoded = encodeNoteStyle(editingText.trim(), editingColor, editingStyle);
     await fetch(`/api/ghi-chu/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: editingText.trim() }),
+      body: JSON.stringify({ text: encoded }),
     });
     setEditingNoteId(null);
     setEditingText('');
@@ -180,16 +196,16 @@ function LichThangInner() {
         </button>
       </div>
 
-      <div className="rounded-3xl border border-[#E6D5BE] bg-[#FFFDF8] p-2 sm:p-4">
+      <div className="rounded-3xl border border-[#E6D5BE] bg-[#FFFDF8] p-1.5 sm:p-4">
         <div className="grid grid-cols-7 gap-1 text-center text-sm font-bold text-[#6B5340] pb-2">
           {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((w) => (
             <div key={w}>{w}</div>
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
           {Array.from({ length: leadingBlanks }).map((_, i) => (
-            <div key={`blank-${i}`} className="min-h-[58px]" />
+            <div key={`blank-${i}`} className="min-h-[68px] sm:min-h-[104px]" />
           ))}
 
           {days.map((d) => {
@@ -199,43 +215,71 @@ function LichThangInner() {
                 key={d.iso}
                 type="button"
                 onClick={() => setSelectedIso(d.iso)}
-                className={`min-h-[60px] sm:min-h-[70px] min-w-0 flex flex-col items-center justify-between rounded-xl sm:rounded-2xl border p-1 transition ${
+                className={`min-h-[68px] sm:min-h-[104px] min-w-0 flex flex-col items-stretch justify-start rounded-xl sm:rounded-2xl border p-1 sm:p-1.5 text-left transition overflow-hidden ${
                   isSelected
                     ? 'border-2 border-[#9B1C1C] bg-[#F7ECDA]'
                     : 'border-[#E6D5BE] bg-[#FFF8EC]/60 hover:bg-[#F7ECDA]/60'
                 }`}
               >
-                <span className="text-base sm:text-lg font-bold text-[#3B2A1A]">{d.day}</span>
-                <span
-                  className={`text-[11px] sm:text-xs font-medium leading-tight ${
-                    d.lunar_day === 1 || d.lunar_day === 15 ? 'text-[#9B1C1C] font-bold' : 'text-[#6B5340]'
-                  }`}
-                >
-                  {d.lunar_short}
-                </span>
-                <div className="flex flex-wrap justify-center gap-0.5 min-h-[8px]">
+                <div className="flex items-baseline justify-between gap-0.5 w-full">
+                  <span className="text-sm sm:text-lg font-bold text-[#3B2A1A] leading-none">
+                    {d.day}
+                  </span>
+                  <span
+                    className={`text-[10px] sm:text-xs font-medium leading-none ${
+                      d.lunar_day === 1 || d.lunar_day === 15
+                        ? 'text-[#9B1C1C] font-bold'
+                        : 'text-[#6B5340]'
+                    }`}
+                  >
+                    {d.lunar_short}
+                  </span>
+                </div>
+
+                {/* Hiển thị trực tiếp chữ ghi chú & dịp ngay trong ô ngày */}
+                <div className="mt-1 space-y-0.5 w-full min-w-0">
                   {d.occurrences.slice(0, 2).map((occ) => {
                     const dotColor =
                       occ.visibility === 'rieng' && occ.owner_member_id === memberId
                         ? memberColor
                         : occ.color || '#9B1C1C';
                     return (
-                      <span
+                      <div
                         key={occ.id}
-                        className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: dotColor }}
-                      />
+                        className="flex items-center gap-1 rounded px-1 py-0.5 text-[10px] sm:text-xs font-semibold leading-tight truncate bg-white/80"
+                        style={{ color: dotColor }}
+                        title={occ.title}
+                      >
+                        <span
+                          className="h-1.5 w-1.5 rounded-full shrink-0"
+                          style={{ backgroundColor: dotColor }}
+                        />
+                        <span className="truncate">{occ.title}</span>
+                      </div>
                     );
                   })}
-                  {d.notes.slice(0, 2).map((n) => (
-                    <span
-                      key={n.id}
-                      className="h-2 w-2 rounded-[2px]"
-                      style={{
-                        backgroundColor: n.visibility === 'ca_nha' ? '#6B5340' : n.author_color || memberColor,
-                      }}
-                    />
-                  ))}
+
+                  {d.notes.slice(0, 2).map((n) => {
+                    const parsed = parseNoteStyle(n.text);
+                    return (
+                      <div
+                        key={n.id}
+                        className={`rounded px-1 py-0.5 text-[10px] sm:text-xs leading-tight truncate bg-[#FFFDF8] border border-[#E6D5BE]/70 ${
+                          n.done ? 'line-through opacity-60' : ''
+                        } ${parsed.fontStyle === 'bold' || parsed.fontStyle === 'large' ? 'font-bold' : parsed.fontStyle === 'italic' ? 'italic' : 'font-medium'}`}
+                        style={{ color: parsed.color }}
+                        title={parsed.text}
+                      >
+                        {parsed.text}
+                      </div>
+                    );
+                  })}
+
+                  {d.notes.length + d.occurrences.length > 4 && (
+                    <span className="block text-[10px] text-[#6B5340] px-1">
+                      +{d.notes.length + d.occurrences.length - 4} mục
+                    </span>
+                  )}
                 </div>
               </button>
             );
@@ -261,7 +305,7 @@ function LichThangInner() {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-[2px] bg-[#6B5340]" />
-            <span>Ghi chú</span>
+            <span>Ghi chú hiện trực tiếp trên ô ngày</span>
           </span>
         </div>
       </div>
@@ -273,7 +317,6 @@ function LichThangInner() {
             {selected.lunar_leap ? ' nhuận' : ''})
           </h2>
 
-          {/* Dịp trong ngày */}
           {selected.occurrences.length > 0 && (
             <div className="space-y-2">
               {selected.occurrences.map((occ) => (
@@ -298,27 +341,70 @@ function LichThangInner() {
             {selected.notes.map((n) => {
               const isOwner = n.member_id === memberId;
               const isEditing = editingNoteId === n.id;
+              const parsed = parseNoteStyle(n.text);
+
               return (
                 <div
                   key={n.id}
                   className="rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] p-3 space-y-2"
                 >
                   {isEditing ? (
-                    <div className="flex gap-2 min-w-0">
+                    <div className="space-y-2.5">
                       <input
                         type="text"
                         value={editingText}
                         onChange={(e) => setEditingText(e.target.value)}
-                        className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[#E6D5BE] bg-white px-3 text-lg"
+                        className="min-h-[46px] w-full rounded-xl border border-[#E6D5BE] bg-white px-3 text-lg"
                       />
-                      <button
-                        type="button"
-                        onClick={() => saveEditNote(n.id)}
-                        className="touch-btn shrink-0 inline-flex items-center gap-1 rounded-xl bg-[#166534] px-3 py-2 text-base font-semibold text-white"
-                      >
-                        <Save className="h-4 w-4" />
-                        <span>Lưu</span>
-                      </button>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex items-center gap-1.5">
+                          {NOTE_TEXT_COLORS.map((c) => (
+                            <button
+                              key={c.id}
+                              type="button"
+                              title={c.label}
+                              onClick={() => setEditingColor(c.id)}
+                              className={`h-7 w-7 rounded-full border-2 ${
+                                editingColor === c.id ? 'border-[#3B2A1A] scale-110' : 'border-white'
+                              }`}
+                              style={{ backgroundColor: c.id }}
+                            />
+                          ))}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {NOTE_FONT_STYLES.map((st) => (
+                            <button
+                              key={st.id}
+                              type="button"
+                              onClick={() => setEditingStyle(st.id)}
+                              className={`rounded-lg border px-2.5 py-1 text-sm font-semibold ${
+                                editingStyle === st.id
+                                  ? 'border-[#9B1C1C] bg-[#9B1C1C] text-white'
+                                  : 'border-[#E6D5BE] bg-white'
+                              }`}
+                            >
+                              {st.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => saveEditNote(n.id)}
+                          className="touch-btn inline-flex items-center gap-1 rounded-xl bg-[#166534] px-4 py-2 text-base font-semibold text-white"
+                        >
+                          <Save className="h-4 w-4" />
+                          <span>Lưu</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingNoteId(null)}
+                          className="touch-btn rounded-xl border border-[#E6D5BE] bg-white px-4 py-2 text-base font-semibold"
+                        >
+                          Hủy
+                        </button>
+                      </div>
                     </div>
                   ) : (
                     <div className="flex items-start justify-between gap-2">
@@ -334,11 +420,12 @@ function LichThangInner() {
                         )}
                         <div className="min-w-0 flex-1">
                           <p
-                            className={`text-lg font-medium break-words ${
-                              n.done ? 'line-through text-[#6B5340]' : 'text-[#3B2A1A]'
+                            className={`text-lg break-words ${noteStyleClass(parsed.fontStyle)} ${
+                              n.done ? 'line-through opacity-60' : ''
                             }`}
+                            style={{ color: parsed.color }}
                           >
-                            {n.text}
+                            {parsed.text}
                           </p>
                           <p className="text-xs text-[#6B5340] inline-flex items-center gap-1">
                             {n.visibility === 'rieng' ? (
@@ -360,7 +447,9 @@ function LichThangInner() {
                             type="button"
                             onClick={() => {
                               setEditingNoteId(n.id);
-                              setEditingText(n.text);
+                              setEditingText(parsed.text);
+                              setEditingColor(parsed.color);
+                              setEditingStyle(parsed.fontStyle);
                             }}
                             className="touch-btn inline-flex items-center gap-1 rounded-xl border border-[#E6D5BE] bg-white px-2.5 py-1.5 text-sm font-semibold text-[#3B2A1A]"
                           >
@@ -384,7 +473,7 @@ function LichThangInner() {
             })}
 
             {/* Form thêm ghi chú thẳng vào ngày */}
-            <form onSubmit={handleSaveNote} className="space-y-3 pt-1">
+            <form onSubmit={handleSaveNote} className="space-y-3 pt-2 border-t border-[#E6D5BE]/70">
               <p className="flex items-center gap-1.5 text-sm text-[#6B5340]">
                 <Mic className="h-4 w-4 shrink-0" />
                 <span>Ghi chú ngày này (bấm micro trên bàn phím để nói)</span>
@@ -395,8 +484,47 @@ function LichThangInner() {
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="Ghi chú ngày này..."
                 aria-label="Ghi chú ngày này"
-                className="min-h-[50px] w-full rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] px-3.5 py-2 text-lg focus:border-[#9B1C1C] focus:outline-none"
+                style={{ color: noteColor }}
+                className={`min-h-[50px] w-full rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] px-3.5 py-2 text-lg focus:border-[#9B1C1C] focus:outline-none ${noteStyleClass(noteStyle)}`}
               />
+
+              {/* Chọn màu chữ & kiểu chữ */}
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-sm font-semibold text-[#6B5340] mr-1">Màu chữ:</span>
+                  {NOTE_TEXT_COLORS.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      title={c.label}
+                      onClick={() => setNoteColor(c.id)}
+                      className={`h-8 w-8 rounded-full border-2 transition ${
+                        noteColor === c.id ? 'border-[#3B2A1A] scale-110' : 'border-white'
+                      }`}
+                      style={{ backgroundColor: c.id }}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-sm font-semibold text-[#6B5340] mr-1">Kiểu chữ:</span>
+                  {NOTE_FONT_STYLES.map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => setNoteStyle(st.id)}
+                      className={`rounded-xl border px-3 py-1.5 text-sm font-semibold ${
+                        noteStyle === st.id
+                          ? 'border-[#9B1C1C] bg-[#9B1C1C] text-[#FFF8EC]'
+                          : 'border-[#E6D5BE] bg-[#FFF8EC] text-[#3B2A1A]'
+                      }`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex gap-2">
                   <button

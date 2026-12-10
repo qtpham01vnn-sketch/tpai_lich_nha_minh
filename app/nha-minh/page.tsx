@@ -17,6 +17,7 @@ import {
   Cake,
 } from 'lucide-react';
 import { AuthGuard } from '@/components/AuthGuard';
+import { parseNoteStyle, noteStyleClass } from '@/lib/note-style';
 
 function relativeTimeVi(iso: string): string {
   const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
@@ -299,24 +300,32 @@ function NhaMinhInner({ memberId }: { memberId: string }) {
         </form>
 
         <div className="space-y-2">
-          {pendingNotes.map((n: any) => (
-            <button
-              key={n.id}
-              type="button"
-              onClick={() => toggleSharedNote(n)}
-              className="touch-btn w-full flex items-center gap-3 rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] px-4 py-3 text-left"
-            >
-              <Circle className="h-6 w-6 shrink-0 text-[#9B1C1C]" />
-              <div className="min-w-0 flex-1">
-                <p className="text-lg font-medium break-words">{n.text}</p>
-                {n.due_date && (
-                  <p className="text-sm text-[#6B5340]">
-                    Hạn: {n.due_date.split('-').reverse().join('/')}
+          {pendingNotes.map((n: any) => {
+            const parsed = parseNoteStyle(n.text);
+            return (
+              <button
+                key={n.id}
+                type="button"
+                onClick={() => toggleSharedNote(n)}
+                className="touch-btn w-full flex items-center gap-3 rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] px-4 py-3 text-left"
+              >
+                <Circle className="h-6 w-6 shrink-0 text-[#9B1C1C]" />
+                <div className="min-w-0 flex-1">
+                  <p
+                    style={{ color: parsed.color }}
+                    className={`text-lg break-words ${noteStyleClass(parsed.fontStyle)}`}
+                  >
+                    {parsed.text}
                   </p>
-                )}
-              </div>
-            </button>
-          ))}
+                  {n.due_date && (
+                    <p className="text-sm text-[#6B5340]">
+                      Hạn: {n.due_date.split('-').reverse().join('/')}
+                    </p>
+                  )}
+                </div>
+              </button>
+            );
+          })}
         </div>
 
         {doneNotes.length > 0 && (
@@ -331,17 +340,20 @@ function NhaMinhInner({ memberId }: { memberId: string }) {
             </button>
             {showDoneNotes && (
               <div className="mt-2 space-y-2">
-                {doneNotes.map((n: any) => (
-                  <button
-                    key={n.id}
-                    type="button"
-                    onClick={() => toggleSharedNote(n)}
-                    className="touch-btn w-full flex items-center gap-3 rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] px-4 py-2.5 text-left opacity-70"
-                  >
-                    <CheckCircle2 className="h-6 w-6 shrink-0 text-[#166534]" />
-                    <span className="text-lg line-through">{n.text}</span>
-                  </button>
-                ))}
+                {doneNotes.map((n: any) => {
+                  const parsed = parseNoteStyle(n.text);
+                  return (
+                    <button
+                      key={n.id}
+                      type="button"
+                      onClick={() => toggleSharedNote(n)}
+                      className="touch-btn w-full flex items-center gap-3 rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] px-4 py-2.5 text-left opacity-70"
+                    >
+                      <CheckCircle2 className="h-6 w-6 shrink-0 text-[#166534]" />
+                      <span className="text-lg line-through">{parsed.text}</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
