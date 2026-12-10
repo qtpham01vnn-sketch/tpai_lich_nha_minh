@@ -10,6 +10,7 @@ function CaiDatInner({ reloadSession }: { reloadSession: () => void }) {
   const [members, setMembers] = useState<any[]>([]);
   const [logs, setLogs] = useState<any[]>([]);
   const [monthlySent, setMonthlySent] = useState(0);
+  const [securityAlert, setSecurityAlert] = useState<any>(null);
   const [newCode, setNewCode] = useState('');
   const [savedMsg, setSavedMsg] = useState('');
   const [copiedIcs, setCopiedIcs] = useState(false);
@@ -23,6 +24,7 @@ function CaiDatInner({ reloadSession }: { reloadSession: () => void }) {
       setMembers(data.members || []);
       setLogs(data.reminder_logs || []);
       setMonthlySent(data.monthly_sent_count || 0);
+      setSecurityAlert(data.security_alert || null);
     }
   }
 
@@ -70,6 +72,19 @@ function CaiDatInner({ reloadSession }: { reloadSession: () => void }) {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-[#9B1C1C]">Cài đặt gia đình</h1>
+
+      {securityAlert && (
+        <div
+          role="alert"
+          className="rounded-2xl border-2 border-[#9B1C1C] bg-[#FEE2E2] px-4 py-3 text-lg font-bold text-[#9B1C1C]"
+        >
+          Có người nhập sai mã nhiều lần lúc{' '}
+          {new Date(securityAlert.updated_at).toLocaleString('vi-VN', {
+            timeZone: 'Asia/Ho_Chi_Minh',
+          })}
+          .
+        </div>
+      )}
 
       {savedMsg && (
         <div className="rounded-2xl border border-[#166534] bg-[#DCFCE7] px-4 py-3 text-lg font-semibold text-[#166534]">

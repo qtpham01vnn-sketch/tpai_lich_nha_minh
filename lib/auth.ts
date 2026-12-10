@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { cookies } from 'next/headers';
 import { query } from './db.mjs';
+import { createRateLimiter } from './rate-limit.mjs';
 
 export const SESSION_COOKIE = 'lich_nha_session';
 
@@ -35,38 +36,51 @@ export function verifyStepToken(token: string): string | null {
   return familyId;
 }
 
-// Chống đoán mã: sai 5 lần khóa 15 phút
-const attemptsMap = new Map<string, { count: number; lockedUntil: number }>();
+// Chống đoán mã lưu trong Postgres (lich_nha.login_attempts)
+const pgAttemptStore = {
+  async getRow(key: string) {
+    const res = await query(
+      `SELECT key, fail_count, window_start::text, locked_until::text, updated_at::text
+       FROM lich_nha.login_attempts WHERE key = $1 LIMIT 1`,
+      [key]
+    );
+    return res.rows[0] || null;
+  },
+  async upsertRow(row: {
+    key: string;
+    fail_count: number;
+    window_start: string;
+    locked_until: string | null;
+    updated_at: string;
+  }) {
+    await query(
+      `INSERT INTO lich_nha.login_attempts (key, fail_count, window_start, locked_until, updated_at)
+       VALUES ($1, $2, $3::timestamptz, $4::timestamptz, $5::timestamptz)
+       ON CONFLICT (key) DO UPDATE SET
+         fail_count = EXCLUDED.fail_count,
+         window_start = EXCLUDED.window_start,
+         locked_until = EXCLUDED.locked_until,
+         updated_at = EXCLUDED.updated_at`,
+      [row.key, row.fail_count, row.window_start, row.locked_until, row.updated_at]
+    );
+  },
+  async deleteRow(key: string) {
+    await query('DELETE FROM lich_nha.login_attempts WHERE key = $1', [key]);
+  },
+};
 
-export function checkRateLimit(key: string): { allowed: boolean; waitMinutes?: number } {
-  const now = Date.now();
-  const entry = attemptsMap.get(key);
-  if (!entry) return { allowed: true };
-  if (entry.lockedUntil > now) {
-    const mins = Math.ceil((entry.lockedUntil - now) / 60000);
-    return { allowed: false, waitMinutes: mins };
-  }
-  if (entry.lockedUntil && entry.lockedUntil <= now) {
-    attemptsMap.delete(key);
-  }
-  return { allowed: true };
+const limiter = createRateLimiter(pgAttemptStore);
+
+export async function checkRateLimit(ip: string) {
+  return limiter.checkAllowed(ip);
 }
 
-export function recordFailedAttempt(key: string): { locked: boolean; remaining: number } {
-  const now = Date.now();
-  const entry = attemptsMap.get(key) || { count: 0, lockedUntil: 0 };
-  entry.count += 1;
-  if (entry.count >= 5) {
-    entry.lockedUntil = now + 15 * 60 * 1000;
-    attemptsMap.set(key, entry);
-    return { locked: true, remaining: 0 };
-  }
-  attemptsMap.set(key, entry);
-  return { locked: false, remaining: 5 - entry.count };
+export async function recordFailedAttempt(ip: string) {
+  return limiter.recordFailure(ip);
 }
 
-export function clearAttempts(key: string): void {
-  attemptsMap.delete(key);
+export async function clearAttempts(ip: string) {
+  return limiter.clearIp(ip);
 }
 
 export interface SessionInfo {

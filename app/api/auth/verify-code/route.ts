@@ -10,13 +10,17 @@ import {
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
-    const rl = checkRateLimit(ip);
+    const ip =
+      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      req.headers.get('x-real-ip') ||
+      'unknown';
+    const rl = await checkRateLimit(ip);
     if (!rl.allowed) {
-      return NextResponse.json(
-        { error: `Nhập sai 5 lần rồi, mình đợi ${rl.waitMinutes} phút nữa thử lại nhé.` },
-        { status: 429 }
-      );
+      const msg =
+        rl.scope === 'global'
+          ? `Tạm khóa đăng nhập do có nhiều lần thử sai, mình đợi ${rl.waitMinutes} phút nữa thử lại nhé.`
+          : `Nhập sai 5 lần rồi, mình đợi ${rl.waitMinutes} phút nữa thử lại nhé.`;
+      return NextResponse.json({ error: msg }, { status: 429 });
     }
 
     const body = await req.json().catch(() => ({}));
@@ -36,14 +40,18 @@ export async function POST(req: NextRequest) {
     }
 
     if (!matchedFamily) {
-      const fail = recordFailedAttempt(ip);
-      const msg = fail.locked
-        ? 'Nhập sai 5 lần rồi, mình đợi 15 phút nữa thử lại nhé.'
-        : `Mã chưa đúng. Còn ${fail.remaining} lần thử.`;
-      return NextResponse.json({ error: msg }, { status: 401 });
+      // Làm chậm máy dò mã: chờ 1 giây trước khi trả lời
+      await new Promise((r) => setTimeout(r, 1000));
+      const fail = await recordFailedAttempt(ip);
+      const msg = fail.globalLocked
+        ? 'Tạm khóa đăng nhập do có nhiều lần thử sai, mình đợi 60 phút nữa thử lại nhé.'
+        : fail.ipLocked
+          ? 'Nhập sai 5 lần rồi, mình đợi 15 phút nữa thử lại nhé.'
+          : `Mã chưa đúng. Còn ${fail.remaining} lần thử.`;
+      return NextResponse.json({ error: msg }, { status: fail.ipLocked || fail.globalLocked ? 429 : 401 });
     }
 
-    clearAttempts(ip);
+    await clearAttempts(ip);
 
     const memRes = await query(
       `SELECT id, display_name, role, big_text

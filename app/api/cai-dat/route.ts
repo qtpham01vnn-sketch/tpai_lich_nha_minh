@@ -36,11 +36,19 @@ export async function GET() {
     [session.family.id]
   );
 
+  const secRes = await query(
+    `SELECT fail_count, locked_until::text, updated_at::text
+     FROM lich_nha.login_attempts
+     WHERE key = 'tat_ca' AND locked_until IS NOT NULL AND updated_at >= now() - interval '24 hours'
+     LIMIT 1`
+  );
+
   return NextResponse.json({
     family: session.family,
     members: membersRes.rows,
     reminder_logs: logsRes.rows,
     monthly_sent_count: monthCountRes.rows[0]?.cnt ?? 0,
+    security_alert: secRes.rows[0] || null,
   });
 }
 
