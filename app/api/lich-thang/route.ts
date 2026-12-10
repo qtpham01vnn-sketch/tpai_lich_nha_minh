@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSessionMember } from '@/lib/auth';
 import { query } from '@/lib/db.mjs';
 import { solarToLunar } from '@/lib/amlich.mjs';
-import { toIsoDate } from '@/lib/lich-logic.mjs';
+import { toIsoDate, tenDipHienThi, filterMonthlyOverlappingLe } from '@/lib/lich-logic.mjs';
 
 export async function GET(req: NextRequest) {
   const session = await getSessionMember();
@@ -15,6 +15,12 @@ export async function GET(req: NextRequest) {
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const fromDate = `${year}-${String(month).padStart(2, '0')}-01`;
   const toDate = `${year}-${String(month).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`;
+
+  const settingsRes = await query(
+    'SELECT * FROM lich_nha.family_settings WHERE family_id = $1 LIMIT 1',
+    [session.family.id]
+  );
+  const settings = settingsRes.rows[0] || {};
 
   const occRes = await query(
     `SELECT
@@ -44,9 +50,12 @@ export async function GET(req: NextRequest) {
   );
 
   const occsByDay = new Map<string, any[]>();
-  for (const row of occRes.rows) {
+  for (const row of filterMonthlyOverlappingLe(occRes.rows)) {
     const arr = occsByDay.get(row.solar_date) || [];
-    arr.push(row);
+    arr.push({
+      ...row,
+      title: tenDipHienThi(row, row, settings),
+    });
     occsByDay.set(row.solar_date, arr);
   }
 

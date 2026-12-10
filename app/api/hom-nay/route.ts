@@ -7,6 +7,8 @@ import {
   toIsoDate,
   pickDailyGreeting,
   calcCoupleDuration,
+  tenDipHienThi,
+  filterMonthlyOverlappingLe,
 } from '@/lib/lich-logic.mjs';
 import { todayVnIso } from '@/lib/occurrences.mjs';
 import { getWeatherSummary } from '@/lib/weather';
@@ -102,11 +104,13 @@ export async function GET(req: NextRequest) {
   );
 
   const todayJd = jdFromDate(todayParsed.day, todayParsed.month, todayParsed.year);
-  const upcoming: any[] = occRes.rows.map((r: any) => {
+  const filteredOccRows = filterMonthlyOverlappingLe(occRes.rows);
+  const upcoming: any[] = filteredOccRows.map((r: any) => {
     const p = parseIsoDate(r.solar_date)!;
     const daysLeft = jdFromDate(p.day, p.month, p.year) - todayJd;
     return {
       ...r,
+      title: tenDipHienThi(r, r, settings),
       days_left: daysLeft,
     };
   });

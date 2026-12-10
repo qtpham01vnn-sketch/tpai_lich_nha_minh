@@ -269,6 +269,7 @@ function NhaMinhInner({ memberId }: { memberId: string }) {
                 </div>
                 <p className="text-base text-[#6B5340]">
                   {occ.solar_date.split('-').reverse().join('/')} · {occ.lunar_label}
+                  {occ.location ? ` · Nơi làm: ${occ.location}` : ''}
                 </p>
               </Link>
             ))}

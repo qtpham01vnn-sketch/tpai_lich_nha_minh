@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSessionMember } from '@/lib/auth';
 import { query } from '@/lib/db.mjs';
 import { jdFromDate } from '@/lib/amlich.mjs';
-import { parseIsoDate } from '@/lib/lich-logic.mjs';
+import { parseIsoDate, tenDipHienThi } from '@/lib/lich-logic.mjs';
 import { todayVnIso } from '@/lib/occurrences.mjs';
 
 export async function GET(
@@ -32,6 +32,13 @@ export async function GET(
   }
 
   const occ = res.rows[0];
+  const settingsRes = await query(
+    'SELECT * FROM lich_nha.family_settings WHERE family_id = $1 LIMIT 1',
+    [session.family.id]
+  );
+  const settings = settingsRes.rows[0] || {};
+  const displayTitle = tenDipHienThi(occ, occ, settings);
+
   const todayParsed = parseIsoDate(todayVnIso())!;
   const occParsed = parseIsoDate(occ.solar_date)!;
   const daysLeft =
@@ -48,7 +55,7 @@ export async function GET(
   );
 
   return NextResponse.json({
-    occurrence: { ...occ, days_left: daysLeft },
+    occurrence: { ...occ, title: displayTitle, days_left: daysLeft },
     checklist: itemsRes.rows,
   });
 }

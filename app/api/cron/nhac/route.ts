@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db.mjs';
 import { generateOccurrences, todayVnIso, addMonthsIso } from '@/lib/occurrences.mjs';
-import { parseIsoDate, pickDailyGreeting } from '@/lib/lich-logic.mjs';
+import { parseIsoDate, pickDailyGreeting, tenDipHienThi, filterMonthlyOverlappingLe } from '@/lib/lich-logic.mjs';
 import { jdFromDate, solarToLunar, canChiYear } from '@/lib/amlich.mjs';
 import { sendZaloMessage } from '@/lib/zalo.mjs';
 
@@ -76,7 +76,9 @@ export async function GET(req: NextRequest) {
     const privateByOwner = new Map<string, any[]>();
     const mondayBirthdaysByOwner = new Map<string, any[]>();
 
-    for (const occ of occRes.rows) {
+    for (const occ of filterMonthlyOverlappingLe(occRes.rows)) {
+      const displayTitle = tenDipHienThi(occ, occ, settings);
+      const occWithTitle = { ...occ, title: displayTitle };
       const p = parseIsoDate(occ.solar_date)!;
       const offsetDays = jdFromDate(p.day, p.month, p.year) - todayJd;
       const offsets: number[] = Array.isArray(occ.remind_offsets)
@@ -85,7 +87,7 @@ export async function GET(req: NextRequest) {
 
       if (isMonday && occ.visibility === 'rieng' && occ.kind === 'sinh_nhat' && occ.owner_member_id) {
         const arr = mondayBirthdaysByOwner.get(occ.owner_member_id) || [];
-        arr.push({ ...occ, offsetDays });
+        arr.push({ ...occWithTitle, offsetDays });
         mondayBirthdaysByOwner.set(occ.owner_member_id, arr);
       }
 
@@ -100,10 +102,10 @@ export async function GET(req: NextRequest) {
       if (logged.rows.length > 0) continue;
 
       if (occ.visibility === 'ca_nha') {
-        groupItems.push({ ...occ, offsetDays });
+        groupItems.push({ ...occWithTitle, offsetDays });
       } else if (occ.owner_member_id) {
         const arr = privateByOwner.get(occ.owner_member_id) || [];
-        arr.push({ ...occ, offsetDays });
+        arr.push({ ...occWithTitle, offsetDays });
         privateByOwner.set(occ.owner_member_id, arr);
       }
     }

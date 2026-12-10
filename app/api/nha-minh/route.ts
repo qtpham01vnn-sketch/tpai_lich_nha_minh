@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSessionMember } from '@/lib/auth';
 import { query } from '@/lib/db.mjs';
 import { todayVnIso } from '@/lib/occurrences.mjs';
-import { parseIsoDate } from '@/lib/lich-logic.mjs';
+import { parseIsoDate, tenDipHienThi, filterMonthlyOverlappingLe } from '@/lib/lich-logic.mjs';
 import { jdFromDate } from '@/lib/amlich.mjs';
 
 function addDaysIso(iso: string, delta: number): string {
@@ -20,10 +20,16 @@ export async function GET() {
   const todayParsed = parseIsoDate(todayStr)!;
   const todayJd = jdFromDate(todayParsed.day, todayParsed.month, todayParsed.year);
 
+  const settingsRes = await query(
+    'SELECT * FROM lich_nha.family_settings WHERE family_id = $1 LIMIT 1',
+    [session.family.id]
+  );
+  const settings = settingsRes.rows[0] || {};
+
   // 1. Dịp chung 30 ngày tới
   const occRes = await query(
     `SELECT o.id, o.solar_date::text, o.lunar_label, o.is_tien_thuong, o.status,
-            e.kind, e.title, e.color
+            e.kind, e.title, e.location, e.color
      FROM lich_nha.occurrences o
      JOIN lich_nha.events e ON e.id = o.event_id
      WHERE o.family_id = $1
@@ -34,10 +40,11 @@ export async function GET() {
     [session.family.id, todayStr, in30Days]
   );
 
-  const upcoming = occRes.rows.map((r: any) => {
+  const upcoming = filterMonthlyOverlappingLe(occRes.rows).map((r: any) => {
     const p = parseIsoDate(r.solar_date)!;
     return {
       ...r,
+      title: tenDipHienThi(r, r, settings),
       days_left: jdFromDate(p.day, p.month, p.year) - todayJd,
     };
   });

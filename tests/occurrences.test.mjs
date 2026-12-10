@@ -5,6 +5,8 @@ import {
   cloneChecklistItems,
   pickDailyGreeting,
   calcCoupleDuration,
+  tenDipHienThi,
+  filterMonthlyOverlappingLe,
 } from '../lib/lich-logic.mjs';
 
 const DEFAULT_SETTINGS = {
@@ -219,4 +221,89 @@ test('Sự kiện một lần (mot_lan) và mốc sau khi mất (so_ngay) sinh �
   const occs2 = computeEventOccurrences(deathMilestone, DEFAULT_SETTINGS, '2026-01-01', '2027-01-01');
   assert.equal(occs2.length, 1);
   assert.equal(occs2[0].solar_date, '2026-04-18');
+});
+
+test('tenDipHienThi: ghi rõ tên từng dịp cúng hằng tháng (thường, Giêng, Chạp, nhuận)', () => {
+  const monthlyEvent = {
+    kind: 'cung_thang',
+    title: 'Cúng mùng 1, Rằm, cuối tháng',
+  };
+
+  assert.equal(
+    tenDipHienThi({ solar_date: '2026-12-23', lunar_label: '15/11 âm' }, monthlyEvent, DEFAULT_SETTINGS),
+    'Rằm tháng 11'
+  );
+  assert.equal(
+    tenDipHienThi(
+      { solar_date: '2027-01-07', lunar_label: '30/11 âm (cuối tháng)' },
+      monthlyEvent,
+      DEFAULT_SETTINGS
+    ),
+    'Cúng cuối tháng 11'
+  );
+  assert.equal(
+    tenDipHienThi({ solar_date: '2027-01-08', lunar_label: '1/12 âm' }, monthlyEvent, DEFAULT_SETTINGS),
+    'Mùng 1 tháng Chạp'
+  );
+
+  // Năm 2025 nhuận tháng 6 -> Rằm tháng 6 nhuận (08/08/2025 dương)
+  const leapOccs = computeEventOccurrences(
+    { kind: 'cung_thang', calendar: 'am', repeat: 'thang' },
+    DEFAULT_SETTINGS,
+    '2025-07-01',
+    '2025-09-01'
+  );
+  const ram6Nhuan = leapOccs.find((o) => o.lunar_label.includes('15/6 nhuận'));
+  assert.ok(ram6Nhuan, 'Phải có Rằm tháng 6 nhuận năm 2025');
+  assert.equal(tenDipHienThi(ram6Nhuan, monthlyEvent, DEFAULT_SETTINGS), 'Rằm tháng 6 nhuận');
+
+  // Sự kiện loại khác giữ nguyên tên
+  assert.equal(
+    tenDipHienThi(
+      { solar_date: '2026-12-11', lunar_label: '3/11 âm' },
+      { kind: 'gio', title: 'Giỗ Cô 6' },
+      DEFAULT_SETTINGS
+    ),
+    'Giỗ Cô 6'
+  );
+});
+
+test('filterMonthlyOverlappingLe: Rằm tháng Giêng 2027 trùng lễ chỉ hiện 1 thẻ lễ', () => {
+  const ramThangGieng2027 = computeEventOccurrences(
+    { kind: 'le', calendar: 'am', repeat: 'nam', lunar_day: 15, lunar_month: 1 },
+    DEFAULT_SETTINGS,
+    '2027-01-01',
+    '2027-04-01'
+  )[0];
+  assert.ok(ramThangGieng2027);
+
+  const items = [
+    {
+      id: 'occ-cung-thang',
+      kind: 'cung_thang',
+      title: 'Cúng mùng 1, Rằm, cuối tháng',
+      solar_date: ramThangGieng2027.solar_date,
+      lunar_label: '15/1 âm',
+    },
+    {
+      id: 'occ-le',
+      kind: 'le',
+      title: 'Rằm tháng Giêng',
+      solar_date: ramThangGieng2027.solar_date,
+      lunar_label: '15/1 âm',
+    },
+    {
+      id: 'occ-khac',
+      kind: 'cung_thang',
+      title: 'Cúng mùng 1, Rằm, cuối tháng',
+      solar_date: '2027-01-08',
+      lunar_label: '1/12 âm',
+    },
+  ];
+
+  const filtered = filterMonthlyOverlappingLe(items);
+  assert.equal(filtered.length, 2);
+  assert.equal(filtered.some((i) => i.id === 'occ-cung-thang'), false);
+  assert.equal(filtered.some((i) => i.id === 'occ-le'), true);
+  assert.equal(filtered.some((i) => i.id === 'occ-khac'), true);
 });

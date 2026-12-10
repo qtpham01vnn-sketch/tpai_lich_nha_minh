@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db.mjs';
 import { todayVnIso, addMonthsIso } from '@/lib/occurrences.mjs';
+import { tenDipHienThi, filterMonthlyOverlappingLe } from '@/lib/lich-logic.mjs';
 
 function formatIcsDate(iso: string): string {
   return iso.replace(/-/g, '');
@@ -38,9 +39,15 @@ export async function GET(
   const fromDate = todayVnIso();
   const toDate = addMonthsIso(fromDate, 24);
 
+  const settingsRes = await query(
+    'SELECT * FROM lich_nha.family_settings WHERE family_id = $1 LIMIT 1',
+    [family.id]
+  );
+  const settings = settingsRes.rows[0] || {};
+
   // CHỈ xuất sự kiện 'ca_nha', KHÔNG đưa sự kiện riêng vào đường dẫn chung
   const occRes = await query(
-    `SELECT o.id, o.solar_date::text, o.lunar_label, e.title, e.location
+    `SELECT o.id, o.solar_date::text, o.lunar_label, e.kind, e.title, e.location
      FROM lich_nha.occurrences o
      JOIN lich_nha.events e ON e.id = o.event_id
      WHERE o.family_id = $1
@@ -61,7 +68,8 @@ export async function GET(
     'X-WR-TIMEZONE:Asia/Ho_Chi_Minh',
   ];
 
-  for (const occ of occRes.rows) {
+  for (const occ of filterMonthlyOverlappingLe(occRes.rows)) {
+    const title = tenDipHienThi(occ, occ, settings);
     const dtStart = formatIcsDate(occ.solar_date);
     const dtEnd = addOneDayIcs(occ.solar_date);
     lines.push(
@@ -69,12 +77,12 @@ export async function GET(
       `UID:${occ.id}@lichnhaminh.tpai`,
       `DTSTART;VALUE=DATE:${dtStart}`,
       `DTEND;VALUE=DATE:${dtEnd}`,
-      `SUMMARY:${escapeIcs(occ.title)}`,
+      `SUMMARY:${escapeIcs(title)}`,
       `DESCRIPTION:${escapeIcs(`Âm lịch: ${occ.lunar_label}`)}`,
       ...(occ.location ? [`LOCATION:${escapeIcs(occ.location)}`] : []),
       'BEGIN:VALARM',
       'ACTION:DISPLAY',
-      `DESCRIPTION:Nhắc trước 1 ngày: ${escapeIcs(occ.title)}`,
+      `DESCRIPTION:Nhắc trước 1 ngày: ${escapeIcs(title)}`,
       'TRIGGER:-P1D',
       'END:VALARM',
       'END:VEVENT'
