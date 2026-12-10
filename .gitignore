@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.vercel/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+# Du lieu that gia dinh Thay - KHONG dua len GitHub
+seed/du-lieu-that.json

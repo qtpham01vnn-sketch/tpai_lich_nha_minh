@@ -1,0 +1,48 @@
+{
+  "_ghi_chu": "Dữ liệu GIẢ để chạy thử, 4 đời. Tên, ngày đều bịa. Ngày âm dạng [ngày, tháng, năm, nhuận]. Thay bằng dữ liệu thật trong app, không sửa file này.",
+  "family": { "name": "Nhà Mẫu", "family_code_demo": "246810" },
+  "members": [
+    { "display_name": "Ba", "role": "admin", "big_text": false },
+    { "display_name": "Mẹ", "role": "member", "big_text": true },
+    { "display_name": "Anh Hai", "role": "member", "big_text": false },
+    { "display_name": "Út", "role": "member", "big_text": false }
+  ],
+  "persons": [
+    { "key": "cu_ong", "full_name": "Nguyễn Văn Cụ", "kin_label": "Cụ Ông", "gender": "nam", "generation": 1, "is_deceased": true, "death_lunar": [12, 3, 1990, false], "burial_place": "Nghĩa trang quê, xã Mẫu", "favorite_dishes": "Xôi gấc, chè đậu xanh" },
+    { "key": "cu_ba", "full_name": "Trần Thị Cụ", "kin_label": "Cụ Bà", "gender": "nu", "generation": 1, "is_deceased": true, "death_lunar": [30, 11, 1998, false], "burial_place": "Nghĩa trang quê, xã Mẫu" },
+    { "key": "ong_noi", "full_name": "Nguyễn Văn Nội", "kin_label": "Ông Nội", "gender": "nam", "generation": 2, "is_deceased": true, "death_lunar": [10, 6, 2025, true], "burial_place": "Nghĩa trang Mẫu, Đồng Nai", "favorite_dishes": "Gà luộc, canh khổ qua" },
+    { "key": "ba_noi", "full_name": "Lê Thị Nội", "kin_label": "Bà Nội", "gender": "nu", "generation": 2, "is_deceased": false, "birth_lunar": [5, 8, 1948, false], "birthday_calendar": "am" },
+    { "key": "ba", "full_name": "Nguyễn Văn Ba", "kin_label": "Ba", "gender": "nam", "generation": 3, "is_deceased": false, "birth_solar": "1975-04-20", "birthday_calendar": "am" },
+    { "key": "me", "full_name": "Phạm Thị Mẹ", "kin_label": "Mẹ", "gender": "nu", "generation": 3, "is_deceased": false, "birth_solar": "1978-09-02", "birthday_calendar": "am" },
+    { "key": "anh_hai", "full_name": "Nguyễn Văn Hai", "kin_label": "Anh Hai", "gender": "nam", "generation": 4, "is_deceased": false, "birth_solar": "2002-01-15", "birthday_calendar": "duong" },
+    { "key": "ut", "full_name": "Nguyễn Thị Út", "kin_label": "Út", "gender": "nu", "generation": 4, "is_deceased": false, "birth_solar": "2008-07-07", "birthday_calendar": "duong" }
+  ],
+  "relations": [
+    ["cu_ong", "cu_ba", "vo_chong"], ["cu_ong", "ong_noi", "cha_me_con"], ["cu_ba", "ong_noi", "cha_me_con"],
+    ["ong_noi", "ba_noi", "vo_chong"], ["ong_noi", "ba", "cha_me_con"], ["ba_noi", "ba", "cha_me_con"],
+    ["ba", "me", "vo_chong"], ["ba", "anh_hai", "cha_me_con"], ["me", "anh_hai", "cha_me_con"],
+    ["ba", "ut", "cha_me_con"], ["me", "ut", "cha_me_con"]
+  ],
+  "tags": ["Bạn bè", "Đồng nghiệp", "Hàng xóm", "Họ hàng xa", "Học viên", "Đối tác"],
+  "contacts": [
+    { "owner": "Ba", "visibility": "rieng", "display_name": "Anh Mẫu Một (đồng nghiệp)", "tags": ["Đồng nghiệp"], "birth": ["duong", 14, 12, 1980], "notes": "Thích cà phê" },
+    { "owner": "Ba", "visibility": "rieng", "display_name": "Bạn Mẫu Hai", "tags": ["Bạn bè"], "birth": ["am", 20, 11, null], "notes": "Không rõ năm sinh" },
+    { "owner": "Ba", "visibility": "rieng", "display_name": "Học viên Mẫu Ba", "tags": ["Học viên"], "birth": ["duong", 25, 12, 1995] },
+    { "owner": "Mẹ", "visibility": "ca_nha", "display_name": "Cô Mẫu Tư hàng xóm", "tags": ["Hàng xóm"], "birth": ["am", 1, 12, 1960], "ky_niem": [{ "title": "Giỗ chồng cô Tư (đi thắp hương)", "lunar": [8, 1] }] }
+  ],
+  "_ca_kiem": [
+    "Người quen 'rieng' của Ba: con cháu đăng nhập KHÔNG thấy; nhắc gửi riêng Ba, không vào nhóm.",
+    "Bạn Mẫu Hai không có năm sinh: hiện sinh nhật, không hiện tuổi.",
+    "Cụ Bà mất 30/11: năm nào tháng 11 thiếu thì giỗ ngày 29 (theo cài đặt).",
+    "Ông Nội mất 10/6 NHUẬN 2025: hằng năm giỗ 10/6 thường; giỗ đầu 2026, giỗ hết 2027.",
+    "Bà Nội sinh nhật âm 5/8, năm 2027 tròn 80 tuổi mụ (2027 - 1948 + 1) -> báo mốc mừng thọ."
+  ],
+  "checklist_mau": {
+    "gio": ["Mua hoa cúc vàng", "Mua trái cây ngũ quả", "Đặt gà luộc", "Nấu xôi", "Mời họ hàng", "Dọn bàn thờ, thay nước"],
+    "cung_thang": ["Mua hoa", "Thay nước, lau bàn thờ", "Thắp hương"]
+  },
+  "quick_notes": [
+    { "text": "Sáng đi khám mắt", "due_in_days": 1 },
+    { "text": "Đóng tiền điện", "due_in_days": 3 }
+  ]
+}

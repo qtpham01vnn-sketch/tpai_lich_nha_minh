@@ -1,0 +1,7 @@
+.env*
+seed/du-lieu-that.json
+docs/
+tests/
+.next/
+node_modules/
+*.tsbuildinfo

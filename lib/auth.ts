@@ -1,0 +1,131 @@
+import crypto from 'node:crypto';
+import { cookies } from 'next/headers';
+import { query } from './db.mjs';
+
+export const SESSION_COOKIE = 'lich_nha_session';
+
+function getSecret() {
+  return process.env.SESSION_SECRET || 'dev-secret-change-me';
+}
+
+export function sha256(val: string): string {
+  return crypto.createHash('sha256').update(val).digest('hex');
+}
+
+export function signStepToken(familyId: string): string {
+  const exp = Date.now() + 10 * 60 * 1000;
+  const payload = `${familyId}.${exp}`;
+  const sig = crypto.createHmac('sha256', getSecret()).update(payload).digest('hex');
+  return `${payload}.${sig}`;
+}
+
+export function verifyStepToken(token: string): string | null {
+  if (!token || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [familyId, expStr, sig] = parts;
+  const exp = Number(expStr);
+  if (!familyId || !exp || Date.now() > exp) return null;
+  const expected = crypto
+    .createHmac('sha256', getSecret())
+    .update(`${familyId}.${expStr}`)
+    .digest('hex');
+  if (sig.length !== expected.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+  return familyId;
+}
+
+// Chống đoán mã: sai 5 lần khóa 15 phút
+const attemptsMap = new Map<string, { count: number; lockedUntil: number }>();
+
+export function checkRateLimit(key: string): { allowed: boolean; waitMinutes?: number } {
+  const now = Date.now();
+  const entry = attemptsMap.get(key);
+  if (!entry) return { allowed: true };
+  if (entry.lockedUntil > now) {
+    const mins = Math.ceil((entry.lockedUntil - now) / 60000);
+    return { allowed: false, waitMinutes: mins };
+  }
+  if (entry.lockedUntil && entry.lockedUntil <= now) {
+    attemptsMap.delete(key);
+  }
+  return { allowed: true };
+}
+
+export function recordFailedAttempt(key: string): { locked: boolean; remaining: number } {
+  const now = Date.now();
+  const entry = attemptsMap.get(key) || { count: 0, lockedUntil: 0 };
+  entry.count += 1;
+  if (entry.count >= 5) {
+    entry.lockedUntil = now + 15 * 60 * 1000;
+    attemptsMap.set(key, entry);
+    return { locked: true, remaining: 0 };
+  }
+  attemptsMap.set(key, entry);
+  return { locked: false, remaining: 5 - entry.count };
+}
+
+export function clearAttempts(key: string): void {
+  attemptsMap.delete(key);
+}
+
+export interface SessionInfo {
+  member: {
+    id: string;
+    family_id: string;
+    display_name: string;
+    role: 'admin' | 'member';
+    big_text: boolean;
+    zalo_chat_id: string | null;
+  };
+  family: {
+    id: string;
+    name: string;
+    ics_token: string;
+    settings: Record<string, any>;
+  };
+}
+
+export async function getSessionMember(): Promise<SessionInfo | null> {
+  const cookieStore = await cookies();
+  const raw = cookieStore.get(SESSION_COOKIE)?.value;
+  if (!raw) return null;
+
+  const tokenHash = sha256(raw);
+  const res = await query(
+    `SELECT
+       m.id AS m_id, m.family_id AS m_family_id, m.display_name AS m_display_name,
+       m.role AS m_role, m.big_text AS m_big_text, m.zalo_chat_id AS m_zalo_chat_id,
+       f.id AS f_id, f.name AS f_name, f.ics_token AS f_ics_token, f.settings AS f_settings,
+       d.id AS d_id
+     FROM lich_nha.devices d
+     JOIN lich_nha.members m ON m.id = d.member_id
+     JOIN lich_nha.families f ON f.id = m.family_id
+     WHERE d.token_hash = $1 AND d.expires_at > now()
+     LIMIT 1`,
+    [tokenHash]
+  );
+
+  if (res.rows.length === 0) return null;
+  const r = res.rows[0];
+
+  // Cập nhật last_seen không chặn luồng
+  query('UPDATE lich_nha.devices SET last_seen = now() WHERE id = $1', [r.d_id]).catch(() => {});
+
+  return {
+    member: {
+      id: r.m_id,
+      family_id: r.m_family_id,
+      display_name: r.m_display_name,
+      role: r.m_role,
+      big_text: Boolean(r.m_big_text),
+      zalo_chat_id: r.m_zalo_chat_id,
+    },
+    family: {
+      id: r.f_id,
+      name: r.f_name,
+      ics_token: r.f_ics_token,
+      settings: r.f_settings || {},
+    },
+  };
+}

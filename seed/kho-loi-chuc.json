@@ -1,0 +1,102 @@
+{
+  "_ghi_chu": "Kho lời chúc, câu nói hay hiện mỗi sáng ở màn hình Hôm nay và kèm tin Zalo sáng. THẦY ĐÃ DUYỆT 10/12/2026 (64 câu). Muốn sửa, bỏ, thêm thì làm trong app (quản trị). Nguồn: ca dao, tục ngữ (văn học dân gian, không bản quyền) và câu TPAI tự soạn. KHÔNG thêm lời bài hát, câu trích sách hay thơ của tác giả còn bản quyền.",
+  "quy_tac_chon": [
+    "1. Có 'Thư tay' Thầy hẹn cho hôm nay thì hiện thư tay, không hiện câu khác.",
+    "2. Hôm nay là dịp (sinh nhật người trong nhà, kỷ niệm cưới, mùng 1, Rằm, Tết, giỗ) thì lấy câu đúng loại dịp.",
+    "3. Thứ Bảy, Chủ nhật ưu tiên loại 'cuoi_tuan'.",
+    "4. Ngày thường xoay vòng các loại sang, yeu_thuong, gia_dinh, suc_khoe, ca_dao; không lặp lại câu đã hiện trong 60 ngày.",
+    "5. Ai cũng gửi được câu mới vào kho; quản trị duyệt mới hiện.",
+    "6. Loại 'yeu_thuong' và 'ky_niem_cuoi' viết giọng chồng nói với vợ: CHỈ hiện ở tài khoản Thầy chọn làm người nhận (bà xã), không hiện cho con cháu, không gửi vào nhóm Zalo."
+  ],
+  "loai": {
+    "sang": "Chào buổi sáng",
+    "yeu_thuong": "Lời yêu thương (vợ chồng)",
+    "gia_dinh": "Gia đình",
+    "suc_khoe": "Sức khỏe",
+    "ca_dao": "Ca dao, tục ngữ",
+    "cuoi_tuan": "Cuối tuần",
+    "mung1": "Mùng 1",
+    "ram": "Rằm",
+    "gio": "Ngày giỗ",
+    "sinh_nhat": "Sinh nhật",
+    "ky_niem_cuoi": "Kỷ niệm ngày cưới",
+    "tet": "Tết"
+  },
+  "cau": [
+    { "loai": "sang", "noi_dung": "Chào buổi sáng! Chúc mình một ngày nhẹ nhàng, việc gì cũng thuận.", "nguon": "TPAI soạn" },
+    { "loai": "sang", "noi_dung": "Ngày mới đến rồi. Uống một ly nước ấm, hít thở thật sâu, rồi mình bắt đầu nhé.", "nguon": "TPAI soạn" },
+    { "loai": "sang", "noi_dung": "Hôm nay không cần làm thật nhiều, chỉ cần làm việc mình thương bằng cả tấm lòng.", "nguon": "TPAI soạn" },
+    { "loai": "sang", "noi_dung": "Nắng lên rồi, chúc nhà mình một ngày bình yên và đủ đầy.", "nguon": "TPAI soạn" },
+    { "loai": "sang", "noi_dung": "Một ngày mới, một cơ hội mới để thương nhau nhiều hơn hôm qua.", "nguon": "TPAI soạn" },
+    { "loai": "sang", "noi_dung": "Chúc buổi sáng an lành. Việc nhà để từ từ, sức khỏe là trên hết.", "nguon": "TPAI soạn" },
+    { "loai": "sang", "noi_dung": "Mở mắt ra thấy người thân bên cạnh, đó đã là một buổi sáng may mắn.", "nguon": "TPAI soạn" },
+    { "loai": "sang", "noi_dung": "Hôm nay mình cười nhiều một chút nhé, cả nhà sẽ vui theo.", "nguon": "TPAI soạn" },
+
+    { "loai": "yeu_thuong", "noi_dung": "Cảm ơn em đã giữ cho căn nhà này luôn ấm áp, mỗi ngày.", "nguon": "TPAI soạn" },
+    { "loai": "yeu_thuong", "noi_dung": "Bao nhiêu năm rồi, nhà mình vẫn có một người lo trước lo sau cho tất cả. Người đó là em.", "nguon": "TPAI soạn" },
+    { "loai": "yeu_thuong", "noi_dung": "Đi đâu xa rồi cũng nhớ về bữa cơm em nấu.", "nguon": "TPAI soạn" },
+    { "loai": "yeu_thuong", "noi_dung": "Có những điều anh hay quên, nhưng chưa bao giờ quên rằng mình may mắn có em.", "nguon": "TPAI soạn" },
+    { "loai": "yeu_thuong", "noi_dung": "Hôm nay em nhớ nghỉ ngơi một chút. Việc nhà để anh và các con phụ.", "nguon": "TPAI soạn" },
+    { "loai": "yeu_thuong", "noi_dung": "Cùng nhau đi qua nắng mưa, giờ chỉ mong mình cùng nhau khỏe mạnh đến già.", "nguon": "TPAI soạn" },
+    { "loai": "yeu_thuong", "noi_dung": "Tay bưng chén muối đĩa gừng, gừng cay muối mặn xin đừng quên nhau.", "nguon": "Ca dao" },
+    { "loai": "yeu_thuong", "noi_dung": "Thuận vợ thuận chồng, tát biển Đông cũng cạn.", "nguon": "Tục ngữ" },
+    { "loai": "yeu_thuong", "noi_dung": "Râu tôm nấu với ruột bầu, chồng chan vợ húp gật đầu khen ngon.", "nguon": "Ca dao" },
+    { "loai": "yeu_thuong", "noi_dung": "Nhà mình không cần gì lớn lao, chỉ cần tối về còn có nhau.", "nguon": "TPAI soạn" },
+
+    { "loai": "gia_dinh", "noi_dung": "Gia hòa vạn sự hưng: nhà êm ấm thì việc gì cũng thành.", "nguon": "Thành ngữ Hán Việt" },
+    { "loai": "gia_dinh", "noi_dung": "Anh em như thể tay chân, rách lành đùm bọc, dở hay đỡ đần.", "nguon": "Ca dao" },
+    { "loai": "gia_dinh", "noi_dung": "Công cha như núi Thái Sơn, nghĩa mẹ như nước trong nguồn chảy ra.", "nguon": "Ca dao" },
+    { "loai": "gia_dinh", "noi_dung": "Con người có tổ có tông, như cây có cội, như sông có nguồn.", "nguon": "Ca dao" },
+    { "loai": "gia_dinh", "noi_dung": "Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.", "nguon": "Ca dao" },
+    { "loai": "gia_dinh", "noi_dung": "Hôm nay con cháu nhớ gọi điện hỏi thăm ông bà, cha mẹ một câu nhé.", "nguon": "TPAI soạn" },
+    { "loai": "gia_dinh", "noi_dung": "Bữa cơm có đủ mặt cả nhà là bữa cơm ngon nhất.", "nguon": "TPAI soạn" },
+    { "loai": "gia_dinh", "noi_dung": "Nhà là nơi đi đâu cũng muốn trở về.", "nguon": "TPAI soạn" },
+    { "loai": "gia_dinh", "noi_dung": "Một lời hỏi han hôm nay đáng giá hơn món quà để dành đến mai.", "nguon": "TPAI soạn" },
+    { "loai": "gia_dinh", "noi_dung": "Uống nước nhớ nguồn, ăn quả nhớ kẻ trồng cây.", "nguon": "Tục ngữ" },
+
+    { "loai": "suc_khoe", "noi_dung": "Một nụ cười bằng mười thang thuốc bổ.", "nguon": "Tục ngữ" },
+    { "loai": "suc_khoe", "noi_dung": "Ăn chín, uống sôi, ngủ đủ giấc: ba điều đơn giản giữ sức khỏe.", "nguon": "Tục ngữ, TPAI thêm ý" },
+    { "loai": "suc_khoe", "noi_dung": "Nhớ uống đủ nước hôm nay nhé. Cơ thể khỏe thì lòng cũng vui.", "nguon": "TPAI soạn" },
+    { "loai": "suc_khoe", "noi_dung": "Đi bộ một chút sau bữa cơm, vừa khỏe vừa thư thái.", "nguon": "TPAI soạn" },
+    { "loai": "suc_khoe", "noi_dung": "Có sức khỏe là có tất cả. Hôm nay mình chăm mình trước nhé.", "nguon": "TPAI soạn" },
+    { "loai": "suc_khoe", "noi_dung": "Lo cho cả nhà rồi, nhớ dành một chút thời gian lo cho chính mình.", "nguon": "TPAI soạn" },
+
+    { "loai": "ca_dao", "noi_dung": "Một điều nhịn, chín điều lành.", "nguon": "Tục ngữ" },
+    { "loai": "ca_dao", "noi_dung": "Ở hiền gặp lành.", "nguon": "Tục ngữ" },
+    { "loai": "ca_dao", "noi_dung": "Lá lành đùm lá rách.", "nguon": "Tục ngữ" },
+    { "loai": "ca_dao", "noi_dung": "Thương người như thể thương thân.", "nguon": "Tục ngữ" },
+    { "loai": "ca_dao", "noi_dung": "Có công mài sắt, có ngày nên kim.", "nguon": "Tục ngữ" },
+    { "loai": "ca_dao", "noi_dung": "Tốt gỗ hơn tốt nước sơn.", "nguon": "Tục ngữ" },
+    { "loai": "ca_dao", "noi_dung": "Nhiễu điều phủ lấy giá gương, người trong một nước phải thương nhau cùng.", "nguon": "Ca dao" },
+    { "loai": "ca_dao", "noi_dung": "Gần mực thì đen, gần đèn thì rạng.", "nguon": "Tục ngữ" },
+    { "loai": "ca_dao", "noi_dung": "Chim có tổ, người có tông.", "nguon": "Tục ngữ" },
+    { "loai": "ca_dao", "noi_dung": "Cây có cội, nước có nguồn.", "nguon": "Tục ngữ" },
+
+    { "loai": "cuoi_tuan", "noi_dung": "Cuối tuần rồi! Nghỉ ngơi một chút, nấu món cả nhà thích nhé.", "nguon": "TPAI soạn" },
+    { "loai": "cuoi_tuan", "noi_dung": "Hôm nay con cháu có về không? Gọi một cuộc điện thoại cho vui nhà.", "nguon": "TPAI soạn" },
+    { "loai": "cuoi_tuan", "noi_dung": "Chủ nhật thong thả: pha ấm trà, ngồi với nhau một chút.", "nguon": "TPAI soạn" },
+    { "loai": "cuoi_tuan", "noi_dung": "Một tuần vất vả rồi, hôm nay mình thưởng cho mình một bữa ngon.", "nguon": "TPAI soạn" },
+
+    { "loai": "mung1", "noi_dung": "Mùng 1 đầu tháng, chúc cả nhà bình an, mọi việc hanh thông cả tháng.", "nguon": "TPAI soạn" },
+    { "loai": "mung1", "noi_dung": "Đầu tháng thắp nén hương, cầu cho ông bà phù hộ con cháu mạnh khỏe.", "nguon": "TPAI soạn" },
+    { "loai": "mung1", "noi_dung": "Tháng mới, chúc nhà mình thêm nhiều niềm vui, bớt đi muộn phiền.", "nguon": "TPAI soạn" },
+
+    { "loai": "ram", "noi_dung": "Rằm trăng tròn, chúc nhà mình tròn đầy yêu thương.", "nguon": "TPAI soạn" },
+    { "loai": "ram", "noi_dung": "Hôm nay ngày Rằm, sống chậm một chút, nghĩ điều lành, làm điều tốt.", "nguon": "TPAI soạn" },
+    { "loai": "ram", "noi_dung": "Trăng Rằm sáng, lòng người cũng sáng. Chúc cả nhà bình an.", "nguon": "TPAI soạn" },
+
+    { "loai": "gio", "noi_dung": "Hôm nay ngày giỗ {ten}. Con cháu sum họp, nhớ về người đã khuất là giữ gìn cội nguồn.", "nguon": "TPAI soạn" },
+    { "loai": "gio", "noi_dung": "Ngày giỗ {ten}: một nén hương, một lời nhớ thương, một bữa cơm đủ mặt con cháu.", "nguon": "TPAI soạn" },
+
+    { "loai": "sinh_nhat", "noi_dung": "Chúc mừng sinh nhật {ten}! Chúc luôn mạnh khỏe, vui vẻ và được yêu thương thật nhiều.", "nguon": "TPAI soạn" },
+    { "loai": "sinh_nhat", "noi_dung": "Hôm nay là ngày đặc biệt của {ten}. Cả nhà gửi thật nhiều thương yêu!", "nguon": "TPAI soạn" },
+    { "loai": "sinh_nhat", "noi_dung": "Thêm một tuổi, thêm một năm đáng nhớ. Chúc mừng sinh nhật {ten}!", "nguon": "TPAI soạn" },
+
+    { "loai": "ky_niem_cuoi", "noi_dung": "Hôm nay tròn {so_nam} năm mình về chung một nhà. Cảm ơn em vì tất cả.", "nguon": "TPAI soạn" },
+    { "loai": "ky_niem_cuoi", "noi_dung": "{so_nam} năm bên nhau: bao nhiêu nắng mưa, vẫn chung một mái nhà, vẫn thương nhau như ngày đầu.", "nguon": "TPAI soạn" },
+
+    { "loai": "tet", "noi_dung": "Năm mới {nam_can_chi}: chúc cả nhà an khang thịnh vượng, vạn sự như ý.", "nguon": "TPAI soạn" },
+    { "loai": "tet", "noi_dung": "Xuân về, chúc nhà mình sức khỏe dồi dào, con cháu sum vầy, tiếng cười đầy nhà.", "nguon": "TPAI soạn" },
+    { "loai": "tet", "noi_dung": "Tất niên rồi: cảm ơn một năm cả nhà đã thương nhau, đỡ đần nhau.", "nguon": "TPAI soạn" }
+  ]
+}

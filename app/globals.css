@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+:root {
+  --bg-cream: #FFF8EC;
+  --bg-card: #FFFDF8;
+  --bg-warm-tint: #F7ECDA;
+  --text-brown: #3B2A1A;
+  --text-muted: #6B5340;
+  --border-warm: #E6D5BE;
+  --accent-today: #9B1C1C;
+  --accent-tomorrow: #C2410C;
+  --accent-soon: #A16207;
+  --accent-done: #166534;
+}
+
+html,
+body {
+  background-color: var(--bg-cream);
+  color: var(--text-brown);
+  font-size: 18px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.big-text-mode {
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+/* Đảm bảo vùng chạm tối thiểu cho người lớn tuổi */
+.touch-btn {
+  min-height: 48px;
+}
+
+body.big-text-mode .touch-btn {
+  min-height: 56px;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+}

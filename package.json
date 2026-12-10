@@ -1,0 +1,36 @@
+{
+  "name": "tpai-lich-nha-minh",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test:amlich": "node lib/test-amlich.mjs",
+    "test:occurrences": "node --test tests/occurrences.test.mjs",
+    "seed:demo": "node --env-file=.env.local scripts/seed.mjs",
+    "seed:that": "node --env-file=.env.local scripts/seed-that.mjs",
+    "xoa:nha-mau": "node --env-file=.env.local scripts/xoa-nha-mau.mjs",
+    "test:zalo": "node --env-file=.env.local scripts/thu-zalo.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "lucide-react": "^0.469.0",
+    "next": "^15.1.0",
+    "pg": "^8.13.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "@types/react": "^19.0.1",
+    "@types/react-dom": "^19.0.2",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^4.0.0",
+    "typescript": "5.8.2"
+  }
+}
