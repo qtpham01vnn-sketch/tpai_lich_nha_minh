@@ -1,32 +1,31 @@
-# LỆNH CHO ANTY - L2b: CHỐNG DÒ MÃ GIA ĐÌNH TRÊN BẢN THẬT
+# LỆNH CHO ANTY - L3: TRANG "HƯỚNG DẪN SỬ DỤNG" TRONG APP
 
-Người soạn: Claude, 10/12/2026, sau khi đọc `BCAO_L2.md` và kiểm bản thật https://tpai-lich-nha-minh.vercel.app. Lệnh L2 (đã xong) lưu ở `LENH_L2_da-xong.md`.
-Trạng thái: **Thầy dán lệnh = duyệt** (gồm cả đưa bản sửa lên Vercel). Thầy chạy `docs/sql/02-chong-do-ma.sql` TRƯỚC khi dán.
+Người soạn: Claude, 10/12/2026. Thầy muốn có hướng dẫn trên app để mọi người đọc trước khi dùng. Lệnh L2b (đã xong, Claude kiểm đạt) lưu ở `LENH_L2b_da-xong.md`.
+Trạng thái: **Thầy dán lệnh = duyệt** (gồm cả đưa lên Vercel).
 
-## Claude đã kiểm L2 (đạt)
+## Nội dung (Claude đã viết, KHÔNG tự đổi ý)
 
-- Trang chủ 200; `/robots.txt` chặn tất cả; có thẻ `noindex, nofollow`; có HSTS.
-- Các API `/api/hom-nay`, `/api/nguoi-quen`, `/api/su-kien`, `/api/cron/nhac` khi chưa đăng nhập / không khóa: đều 401. `/api/ics/<sai>`: 404.
-- `/.env.local`, `/seed/du-lieu-that.json`, `/docs/...`: 404. `.vercelignore` đúng. Git trong máy 2 commit, không có file bí mật.
-- Mã gia đình thật đã đổi khỏi mã tạm; chỉ còn 1 gia đình trong cơ sở dữ liệu.
+`content/huong-dan.md`: 12 mục + phần "Cách hoạt động". Được sửa lỗi chính tả, cách trình bày; muốn đổi nội dung thì ghi vào BCAO để Claude sửa ở bộ não. Đối chiếu nhãn nút trong hướng dẫn với nút thật trong app; chỗ nào lệch (ví dụ tên nút lưu ở trang Người quen) thì sửa **hướng dẫn** cho khớp app và ghi vào BCAO.
 
-## Lỗ hổng phải vá
+## Làm
 
-`lib/auth.ts` đếm số lần nhập sai bằng `attemptsMap` (bộ nhớ tạm trong máy chủ), theo địa chỉ IP. Trên Vercel, mỗi lần máy chủ khởi động lại hoặc chạy nhiều bản cùng lúc thì bộ đếm mất, nên **khóa 15 phút sau 5 lần sai gần như không có tác dụng**. Mã chỉ có 6 số (1 triệu khả năng), người lạ có thể viết máy dò dần ra mã và xem được ngày sinh, thư tay, người quen của nhà Thầy.
-
-## Sửa
-
-1. Bỏ `attemptsMap`, đếm bằng bảng `lich_nha.login_attempts` (Thầy đã tạo bằng `docs/sql/02-chong-do-ma.sql`; Anty KHÔNG tự chạy SQL):
-   - Theo IP (`key = 'ip:<ip>'`, lấy IP từ header `x-forwarded-for` của Vercel, phần đầu tiên): sai 5 lần trong 15 phút thì khóa IP đó 15 phút.
-   - Đếm chung (`key = 'tat_ca'`): sai tổng cộng 30 lần trong 1 giờ (mọi IP cộng lại) thì khóa đăng nhập mới 1 giờ cho mọi người; máy đã đăng nhập (có cookie) vẫn dùng bình thường.
-   - Nhập đúng thì xóa bộ đếm của IP đó.
-2. Mỗi lần kiểm mã sai, chờ thêm khoảng 1 giây trước khi trả lời (làm chậm máy dò).
-3. Khi khóa chung bật: ghi vào `reminder_log` hoặc bảng phù hợp để Cài đặt hiện dòng đỏ "Có người nhập sai mã nhiều lần lúc ...". (Báo qua Zalo riêng Thầy thì làm sau khi Zalo chạy thật.)
-4. Lời báo cho người dùng vẫn nhẹ nhàng như cũ ("Nhập sai 5 lần rồi, mình đợi 15 phút nữa thử lại nhé.").
+1. **Trang `/huong-dan`** đọc `content/huong-dan.md` lúc build (không thêm thư viện nặng; nếu cần thư viện đọc Markdown thì dùng loại nhỏ, phổ biến, ghi tên vào BCAO).
+   - Chữ to theo app (tối thiểu 18px, chế độ chữ to 20px), màu ấm như app, bảng hiển thị gọn trên điện thoại 360px (không tràn ngang).
+   - Đầu trang có **mục lục 12 mục**, bấm là nhảy tới mục đó; mỗi mục có nút "Lên đầu trang".
+   - Mỗi mục có nút loa nhỏ **"Đọc mục này"** (dùng cách đọc to đang có ở màn Hôm nay; máy không có giọng Việt thì ẩn).
+   - Phần "Cách hoạt động" (sơ đồ chữ trong khối code): KHÔNG hiện dạng khối code trên điện thoại. Vẽ lại thành 3 thẻ đơn giản xếp dọc có mũi tên: "Ba nhập ngày" → "App tự tính lịch" → 3 thẻ nhỏ "Mở app xem", "Pu nhắn Zalo 6-7h", "Lịch điện thoại (không bắt buộc)".
+   - Cuối trang: logo TPAI và "Làm bởi TPAI (Tuấn Phạm AI)".
+2. **Mở được khi CHƯA đăng nhập** (để người mới đọc trước). Trang không chứa dữ liệu gia đình, không gọi API cần đăng nhập. Vẫn `noindex`.
+3. **Chỗ vào trang:**
+   - Màn đăng nhập: dòng chữ to dưới nút vào "Lần đầu dùng? **Xem hướng dẫn**".
+   - Menu: thêm mục **"Hướng dẫn"** cho MỌI người, kể cả chế độ chữ to (Mẹ đang chỉ có Hôm nay, Ghi chú: thêm Hướng dẫn thành 3 nút, vẫn không tràn ở 360px).
+   - Lần đầu một người vào màn Hôm nay (mỗi thành viên, lưu trên máy): hiện thẻ nhỏ "Lần đầu dùng app? Đọc hướng dẫn 5 phút" có nút **Đọc** và nút **Để sau**; bấm một trong hai thì không hiện lại.
+4. **Người không phải quản trị** hiện chưa có nút đổi người dùng / đăng xuất (chỉ có ở Cài đặt của Ba). Thêm nút nhỏ "Đổi người dùng" ở cuối trang Hướng dẫn và cuối trang Ghi chú, để máy dùng chung trong nhà đổi tên được.
 
 ## Kiểm
 
-- Test mới: 5 lần sai cùng IP thì lần 6 bị khóa, kể cả khi tạo lại module (giả lập máy chủ khởi động lại); 30 lần sai từ nhiều IP thì khóa chung; nhập đúng thì mở.
-- Test cũ đạt, `tsc` 0 lỗi, build sạch.
-- Đưa lên Vercel (`vercel deploy --prod`), rồi trên bản thật: nhập sai 6 lần bằng mã giả `000000` → lần 6 báo đợi 15 phút. Sau đó xóa dòng đếm của IP thử trong `login_attempts` (để Thầy không bị khóa).
-- `git commit`. Ghi `docs/bridge/BCAO_L2b.md` (không ghi mã, IP hay giá trị bí mật).
+- `tsc` 0 lỗi, test cũ đạt, build sạch.
+- Ảnh chụp ở 360px: đầu trang Hướng dẫn (mục lục), mục 4 (bảng), phần Cách hoạt động; màn đăng nhập có dòng "Xem hướng dẫn"; menu chữ to có 3 nút.
+- Mở `/huong-dan` khi chưa đăng nhập: 200, không lộ dữ liệu.
+- Đưa lên Vercel (`vercel deploy --prod`), kiểm lại trên bản thật, `git commit`.
+- Ghi `docs/bridge/BCAO_L3.md`.

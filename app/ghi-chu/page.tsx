@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Circle, Plus, Trash2, Mic } from 'lucide-react';
+import { CheckCircle2, Circle, Plus, Trash2, Mic, LogOut } from 'lucide-react';
 import { AuthGuard } from '@/components/AuthGuard';
 import { VnDateInput } from '@/components/VnDateInput';
 
@@ -134,6 +134,19 @@ function GhiChuInner({ isBig }: { isBig: boolean }) {
             )}
           </div>
         ))}
+      </div>
+      <div className="pt-4 flex justify-center">
+        <button
+          type="button"
+          onClick={async () => {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            window.location.href = '/';
+          }}
+          className="touch-btn inline-flex items-center gap-2 rounded-2xl border border-[#E6D5BE] bg-[#FFFDF8] px-5 py-2.5 text-lg font-semibold text-[#9B1C1C]"
+        >
+          <LogOut className="h-5 w-5" />
+          <span>Đổi người dùng</span>
+        </button>
       </div>
     </div>
   );

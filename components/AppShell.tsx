@@ -11,6 +11,7 @@ import {
   CalendarPlus,
   Mail,
   Settings,
+  BookOpen,
 } from 'lucide-react';
 
 export interface MemberInfo {
@@ -49,12 +50,14 @@ export function AppShell({ member, family, children }: AppShellProps) {
     ? [
         { href: '/', label: 'Hôm nay', icon: Sun },
         { href: '/ghi-chu', label: 'Ghi chú', icon: StickyNote },
+        { href: '/huong-dan', label: 'Hướng dẫn', icon: BookOpen },
       ]
     : [
         { href: '/', label: 'Hôm nay', icon: Sun },
         { href: '/lich-thang', label: 'Lịch tháng', icon: CalendarDays },
         { href: '/nguoi-quen', label: 'Người quen', icon: Users },
         { href: '/ghi-chu', label: 'Ghi chú', icon: StickyNote },
+        { href: '/huong-dan', label: 'Hướng dẫn', icon: BookOpen },
         ...(member.role === 'admin'
           ? [
               { href: '/su-kien', label: 'Sự kiện', icon: CalendarPlus },
@@ -111,7 +114,7 @@ export function AppShell({ member, family, children }: AppShellProps) {
         <div
           className={
             isBig
-              ? 'mx-auto grid max-w-3xl grid-cols-2 gap-1.5 px-2 py-1.5'
+              ? 'mx-auto grid max-w-3xl grid-cols-3 gap-1 px-1.5 py-1.5'
               : 'mx-auto flex max-w-full items-stretch justify-start gap-1 overflow-x-auto px-2 py-1.5'
           }
         >
@@ -123,15 +126,15 @@ export function AppShell({ member, family, children }: AppShellProps) {
                 key={item.href}
                 href={item.href}
                 className={`touch-btn flex ${
-                  isBig ? 'min-w-0' : 'shrink-0 min-w-[68px]'
-                } flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 py-1.5 text-center transition ${
+                  isBig ? 'min-w-0 px-1' : 'shrink-0 min-w-[68px] px-2.5'
+                } flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-center transition ${
                   active
                     ? 'bg-[#9B1C1C] text-[#FFF8EC] font-semibold'
                     : 'text-[#3B2A1A] hover:bg-[#F7ECDA]'
                 }`}
               >
-                <Icon className={isBig ? 'h-6 w-6' : 'h-5 w-5'} />
-                <span className={isBig ? 'text-base font-semibold' : 'text-xs font-medium whitespace-nowrap'}>
+                <Icon className={isBig ? 'h-5 w-5' : 'h-5 w-5'} />
+                <span className={isBig ? 'text-sm font-semibold whitespace-nowrap' : 'text-xs font-medium whitespace-nowrap'}>
                   {item.label}
                 </span>
               </Link>

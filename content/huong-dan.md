@@ -1,0 +1,232 @@
+# Hướng dẫn sử dụng TPAI Lịch nhà mình
+
+*Đọc 5 phút là dùng được. Ai trong nhà cũng nên đọc một lần.*
+
+---
+
+## 1. App này để làm gì?
+
+**Lịch nhà mình** giúp cả nhà nhớ những ngày quan trọng, khỏi phải nhớ một mình:
+
+- Ngày **mùng 1, Rằm, cuối tháng** âm lịch để cúng.
+- Ngày **giỗ** ông bà, người thân (tính theo âm lịch, tự biết tháng thiếu, tháng nhuận).
+- **Sinh nhật** người trong nhà, bạn bè, người quen.
+- Các **lễ trong năm**: Rằm tháng Giêng, Thanh minh, Vu Lan, ông Công ông Táo, Tất niên...
+- **Việc cần chuẩn bị** cho từng dịp (mua hoa, trái cây, nấu món gì) và **việc vặt** hằng ngày.
+
+Mỗi sáng mở app ra là thấy ngay: hôm nay ngày mấy âm, sắp tới có dịp gì, cần làm gì.
+
+---
+
+## 2. Cài app lên điện thoại (làm 1 lần)
+
+App không cần tải trên kho ứng dụng. Mở đường dẫn rồi "thêm ra màn hình chính" là có biểu tượng như app thật.
+
+Đường dẫn: **tpai-lich-nha-minh.vercel.app**
+
+**Điện thoại iPhone:**
+1. Mở ứng dụng **Safari** (la bàn xanh). Không mở bằng Zalo hay Chrome.
+2. Gõ đường dẫn ở trên, bấm **Đi**.
+3. Bấm nút **Chia sẻ** (ô vuông có mũi tên chỉ lên, ở dưới màn hình).
+4. Kéo xuống, chọn **Thêm vào MH chính**, rồi bấm **Thêm**.
+5. Ra màn hình chính sẽ thấy biểu tượng **Lịch nhà mình**. Từ nay bấm vào đó để mở.
+
+**Điện thoại Android (Samsung, Oppo, Xiaomi...):**
+1. Mở ứng dụng **Chrome**.
+2. Gõ đường dẫn ở trên.
+3. Bấm **dấu 3 chấm** góc trên bên phải.
+4. Chọn **Cài đặt ứng dụng** (hoặc **Thêm vào màn hình chính**), bấm **Cài đặt**.
+
+---
+
+## 3. Vào app lần đầu
+
+1. Nhập **mã gia đình 6 số** (hỏi Ba). Mã này là chìa khóa nhà mình, **không gửi cho người ngoài**.
+2. Bấm vào **tên của mình** (Ba, Mẹ, Con trai lớn, Con trai út).
+3. Xong. Điện thoại **tự nhớ trong 1 năm**, lần sau mở ra là vào luôn, không phải nhập lại.
+
+Nhập sai mã 5 lần thì app khóa 15 phút cho an toàn. Đợi một chút rồi thử lại.
+
+---
+
+## 4. Màn hình Hôm nay (màn hình chính)
+
+Mở app là thấy màn hình này. Từ trên xuống:
+
+| Khối | Ý nghĩa |
+|---|---|
+| **Lời chúc** | Mỗi ngày một câu chúc, câu ca dao hay. Cả ngày giữ nguyên một câu. Có ngày sẽ là **thư riêng** người nhà viết cho mình. |
+| **Nút loa "Đọc cho tôi nghe"** | Bấm vào, điện thoại đọc to lời chúc và việc hôm nay. Không thấy nút là máy chưa có giọng tiếng Việt (xem mục 12). |
+| **Ngày hôm nay** | Số to là ngày dương, ô bên cạnh là **ngày âm** và năm (ví dụ: 2/11 âm, năm Bính Ngọ). Có dòng thời tiết hôm nay ở nơi nhà mình. |
+| **Đếm ngày** | Ví dụ: "Ba Mẹ đã bên nhau ... năm ... ngày", "Còn ... ngày nữa là Tết". |
+| **Dịp trong 3 ngày tới** | Các thẻ màu báo dịp sắp tới. **Đỏ** = hôm nay, **cam** = ngày mai, **vàng** = 2-3 ngày nữa. Bấm vào thẻ để xem chi tiết. |
+| **Việc vặt hôm nay** | Việc lặt vặt cần làm hôm nay và việc **quá hạn** (chữ đỏ). Bấm ô vuông để đánh dấu đã xong. |
+
+---
+
+## 5. Thẻ dịp: chuẩn bị cúng, giỗ, sinh nhật
+
+Bấm vào một thẻ dịp (ở màn Hôm nay hoặc Lịch tháng) sẽ thấy:
+
+- Ngày dương, ngày âm, còn mấy ngày.
+- Nơi làm, nơi an táng, **món người mất thích** (với ngày giỗ).
+- **Danh sách việc cần chuẩn bị**: mua hoa, trái cây, nấu xôi...
+
+Cách dùng:
+1. Làm xong món nào thì **bấm vào ô vuông** trước món đó. Món đã xong sẽ gạch ngang và xuống cuối danh sách.
+2. Thiếu món gì thì gõ vào ô trống rồi bấm **Thêm**.
+3. Cúng xong thì bấm **Đã cúng xong**. Lỡ bấm nhầm thì bấm lại để mở ra.
+
+**Năm sau app tự chép danh sách năm nay sang** (bỏ hết dấu đã xong, giữ ghi chú như "đặt gà ở tiệm cô Ba"). Không phải gõ lại từ đầu.
+
+---
+
+## 6. Lịch tháng
+
+- **Số to** là ngày dương, **số nhỏ** bên dưới là ngày âm. Ngày mùng 1 âm ghi kiểu "1/11" màu đỏ.
+- Ngày có **chấm màu** là ngày có dịp (cúng, giỗ, sinh nhật...).
+- Bấm vào một ngày để xem ngày đó có gì.
+- Bấm **Trước** / **Sau** để xem tháng khác.
+
+---
+
+## 7. Ghi chú việc vặt
+
+Dùng cho việc lặt vặt hằng ngày: đi khám bệnh, đóng tiền điện, đón cháu...
+
+1. Gõ việc vào ô trống. **Ngại gõ thì bấm nút micro trên bàn phím** rồi nói, điện thoại tự ra chữ.
+2. Chọn ngày cần làm (Ngày / Tháng / Năm), bấm **Thêm việc**.
+3. Làm xong thì bấm ô vuông.
+
+Việc của hôm nay sẽ hiện ngay ở màn Hôm nay.
+
+---
+
+## 8. Bạn bè, người quen
+
+Nhớ sinh nhật đồng nghiệp, bạn bè, hàng xóm, học viên... không trộn với chuyện trong nhà.
+
+1. Bấm **Thêm người quen**.
+2. Nhập tên (ví dụ "Anh Hùng KCS"), chọn **nhãn**: Bạn bè, Đồng nghiệp, Hàng xóm, Họ hàng xa, Học viên, Đối tác. Muốn thêm nhãn mới cũng được.
+3. Nhập ngày sinh, chọn **âm lịch** hay **dương lịch**. **Không biết năm sinh thì để trống.**
+4. Chọn **ai thấy**:
+   - **Chỉ mình tôi** (mặc định): người khác trong nhà không thấy.
+   - **Cả nhà thấy**: dùng cho người quen chung như hàng xóm.
+5. Bấm **Lưu người quen**.
+
+Đến ngày, bấm **Soạn lời chúc** để có sẵn câu chúc hợp với người đó, chép dán vào Zalo gửi đi.
+
+---
+
+## 9. Dành cho Ba (quản trị)
+
+Ba có thêm 3 mục: **Sự kiện, Thư tay, Cài đặt**.
+
+**Sự kiện:** thêm ngày giỗ, sinh nhật, lễ, việc riêng.
+1. Bấm **Thêm sự kiện**, chọn loại (Ngày giỗ, Sinh nhật, Lễ, Việc riêng...).
+2. Chọn **âm lịch** hay **dương lịch**, nhập ngày.
+3. Lưu xong app tự tính lịch cho các năm tới. Mỗi thẻ có dòng **Sắp tới** để kiểm lại ngày.
+4. Muốn đổi thì bấm **Sửa**. Tạm không nhắc nữa thì bấm **Đang bật** để tắt.
+
+Ngày giỗ tính theo âm lịch, app tự lo:
+- Giỗ ngày 30 mà năm đó tháng thiếu thì cúng **ngày 29**.
+- Người mất trong tháng nhuận thì giỗ vào **tháng thường**.
+- Có nhắc **cúng tiên thường** chiều hôm trước ngày giỗ.
+
+**Thư tay:** viết thư riêng cho một người trong nhà, hẹn ngày hiện.
+1. Chọn người nhận, chọn ngày (Ngày / Tháng / Năm), viết lời nhắn, bấm **Cất thư chờ đến ngày**.
+2. Đúng ngày đó, thư hiện ở đầu màn Hôm nay của người nhận. **Chỉ người nhận thấy.**
+3. Thư chỉ hiện **đúng ngày hẹn**. Nên hẹn vào ngày chắc chắn người nhận mở app.
+
+**Cài đặt:**
+- Phong tục: cúng Rằm ngày 14 hay 15, giỗ ngày 30 tháng thiếu thì cúng ngày nào, có nhắc tiên thường không, đếm 7 / 49 / 100 ngày có tính ngày mất không.
+- **Chế độ chữ to** cho từng người (Mẹ đang bật: chữ to, nút to, chỉ còn màn Hôm nay và Ghi chú cho đỡ rối).
+- **Đổi mã gia đình**: nhập mã 6 số mới, bấm **Lưu cài đặt**. Đổi xong nhắn mã mới cho người trong nhà.
+- Mã Zalo, đường dẫn lịch điện thoại (xem mục 10, 11).
+- Nếu có người nhập sai mã nhiều lần, Cài đặt hiện **dòng đỏ cảnh báo**.
+
+---
+
+## 10. Pu nhắc qua Zalo
+
+**Pu** là trợ lý Zalo của Ba, đang ở trong nhóm Zalo gia đình.
+
+- Mỗi sáng khoảng **6 đến 7 giờ**, Pu nhắn vào nhóm gia đình 1 tin: lời chúc buổi sáng, dịp hôm nay, ngày mai, 3 ngày nữa và việc còn phải chuẩn bị.
+- Sinh nhật người quen để **"Chỉ mình tôi"** thì Pu **nhắn riêng** cho người đó, không nhắn vào nhóm.
+- Không cần mở app vẫn nhận được nhắc. Ai không quen dùng app chỉ cần đọc Zalo.
+
+Pu chỉ nhắn được khi Ba đã bật trong Cài đặt (xem phần "Cách hoạt động" ở cuối).
+
+---
+
+## 11. Đưa ngày cúng, giỗ vào lịch của điện thoại (không bắt buộc)
+
+Muốn các dịp hiện luôn trong ứng dụng **Lịch** có sẵn của điện thoại (Google Calendar, Lịch iPhone):
+
+1. Ba vào **Cài đặt**, bấm **Sao chép** ở ô "Đường dẫn lịch điện thoại".
+2. **iPhone:** Cài đặt > Lịch > Tài khoản > Thêm tài khoản > Khác > Thêm lịch đã đăng ký > dán đường dẫn > Lưu.
+3. **Android / Google Calendar:** mở calendar.google.com trên máy tính > bên trái bấm dấu **+** cạnh "Lịch khác" > **Từ URL** > dán đường dẫn > Thêm lịch. Điện thoại dùng cùng tài khoản Google sẽ tự có.
+
+Lưu ý:
+- Lịch điện thoại **chỉ để xem**, muốn thêm hay sửa thì làm trong app.
+- Google cập nhật chậm, có khi nửa ngày đến 1 ngày mới thấy dịp mới.
+- Chỉ có các dịp **chung của cả nhà**, không có việc riêng của từng người.
+- Đường dẫn này cũng là chìa khóa, **không đăng vào nhóm đông người**.
+
+---
+
+## 12. Câu hỏi thường gặp
+
+**Quên mã gia đình?** Hỏi Ba. Ba xem lại hoặc đặt mã mới trong Cài đặt.
+
+**Đổi điện thoại mới?** Cài lại theo mục 2, nhập mã, chọn tên là xong. Dữ liệu vẫn còn nguyên, vì lưu trên mạng chứ không lưu trong máy.
+
+**Không thấy nút loa "Đọc cho tôi nghe"?** Máy chưa có giọng đọc tiếng Việt.
+- iPhone: Cài đặt > Trợ năng > Nội dung được đọc > Giọng nói > Tiếng Việt > tải giọng **Linh**.
+- Android: Cài đặt > Quản lý chung > Chuyển văn bản thành giọng nói > tải tiếng Việt.
+
+Tải xong, tắt app mở lại.
+
+**Tháng này không có ngày 30, ngày cúng cuối tháng là ngày nào?** App tự biết tháng thiếu, nhắc cúng **ngày 29**.
+
+**Mất mạng có xem được không?** Màn Hôm nay vẫn xem được lần mở gần nhất. Muốn đánh dấu việc xong thì cần có mạng.
+
+**Ai thấy được gì?**
+- Cả nhà thấy: ngày cúng, giỗ, sinh nhật người trong nhà, người quen để "Cả nhà thấy".
+- Chỉ mình mình thấy: người quen để "Chỉ mình tôi", thư tay gửi cho mình.
+- Người ngoài không có mã thì không thấy gì. Google cũng không tìm thấy app này.
+
+**Có tốn tiền không?** Không. App dùng các dịch vụ miễn phí, không quảng cáo.
+
+**App báo sai ngày hay có lỗi?** Chụp màn hình gửi Ba.
+
+---
+
+## Cách hoạt động (cho ai muốn hiểu thêm)
+
+```
+          Ba nhập ngày giỗ, sinh nhật...
+                     |
+                     v
+        +--------------------------+
+        |   TPAI Lịch nhà mình     |  (chạy trên mạng, mở bằng điện thoại)
+        |  tự tính ngày âm, ngày   |
+        |  dương cho nhiều năm     |
+        +--------------------------+
+           |          |          |
+           v          v          v
+   Mở app thấy   6-7 giờ sáng    Đường dẫn lịch
+   màn Hôm nay   app gửi tin     (không bắt buộc)
+                 qua Pu          Google Calendar,
+                     |           Lịch iPhone tự
+                     v           đọc về để xem
+              Nhóm Zalo gia đình
+              (và tin riêng cho
+              người quen "Chỉ mình tôi")
+```
+
+- **Pu không cần mở máy tính ở nhà.** App trên mạng tự dùng "chìa khóa" của Pu để nhắn Zalo đúng giờ.
+- **Google Calendar không phải nối gì phức tạp.** Chỉ cần dán đường dẫn lịch 1 lần, sau đó lịch điện thoại tự đọc về.
+- Nhắc chính là **Zalo**. Lịch điện thoại chỉ là thêm, cho ai quen xem lịch trên máy.
+
+*Làm bởi TPAI (Tuấn Phạm AI)*

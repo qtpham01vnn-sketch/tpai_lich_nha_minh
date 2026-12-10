@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { KeyRound, UserCheck, ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
+import { KeyRound, UserCheck, ArrowLeft, BookOpen } from 'lucide-react';
 
 interface MemberOption {
   id: string;
@@ -117,6 +118,17 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
               <KeyRound className="h-6 w-6" />
               <span>{loading ? 'Đang kiểm tra...' : 'Vào lịch nhà mình'}</span>
             </button>
+
+            <p className="pt-2 text-center text-lg text-[#6B5340]">
+              Lần đầu dùng?{' '}
+              <Link
+                href="/huong-dan"
+                className="inline-flex items-center gap-1 font-bold text-[#9B1C1C] underline underline-offset-4"
+              >
+                <BookOpen className="h-5 w-5" />
+                <span>Xem hướng dẫn</span>
+              </Link>
+            </p>
           </form>
         ) : (
           <div className="space-y-4">

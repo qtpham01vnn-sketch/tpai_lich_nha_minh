@@ -77,8 +77,26 @@ export function TodayScreen({ member }: { member: MemberInfo }) {
   const [speaking, setSpeaking] = useState(false);
   const [newNote, setNewNote] = useState('');
   const [savingNote, setSavingNote] = useState(false);
+  const [showGuideBanner, setShowGuideBanner] = useState(false);
 
   const isBig = member.big_text;
+
+  useEffect(() => {
+    if (!member.id || member.id === 'offline') return;
+    try {
+      const key = `lich_nha_seen_guide_${member.id}`;
+      if (!localStorage.getItem(key)) {
+        setShowGuideBanner(true);
+      }
+    } catch {}
+  }, [member.id]);
+
+  function dismissGuideBanner() {
+    setShowGuideBanner(false);
+    try {
+      localStorage.setItem(`lich_nha_seen_guide_${member.id}`, '1');
+    } catch {}
+  }
 
   async function loadToday() {
     try {
@@ -198,6 +216,30 @@ export function TodayScreen({ member }: { member: MemberInfo }) {
         <div className="flex items-center gap-2 rounded-2xl border border-[#A16207] bg-[#FEF3C7] px-4 py-3 text-base font-medium text-[#78350F]">
           <WifiOff className="h-5 w-5 shrink-0" />
           <span>Đang mất mạng, mình đang xem bản lưu gần nhất.</span>
+        </div>
+      )}
+
+      {showGuideBanner && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6D5BE] bg-[#F7ECDA] px-4 py-3">
+          <p className="text-base sm:text-lg font-semibold text-[#3B2A1A]">
+            Lần đầu dùng app? Đọc hướng dẫn 5 phút
+          </p>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/huong-dan"
+              onClick={dismissGuideBanner}
+              className="touch-btn inline-flex items-center rounded-xl bg-[#9B1C1C] px-4 py-2 text-base font-bold text-[#FFF8EC]"
+            >
+              Đọc
+            </Link>
+            <button
+              type="button"
+              onClick={dismissGuideBanner}
+              className="touch-btn inline-flex items-center rounded-xl border border-[#E6D5BE] bg-[#FFFDF8] px-3.5 py-2 text-base font-semibold text-[#6B5340]"
+            >
+              Để sau
+            </button>
+          </div>
         </div>
       )}
 
