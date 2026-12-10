@@ -4,19 +4,28 @@ import { query } from '@/lib/db.mjs';
 import { generateOccurrences, todayVnIso, addMonthsIso } from '@/lib/occurrences.mjs';
 import { computeEventOccurrences } from '@/lib/lich-logic.mjs';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const session = await getSessionMember();
   if (!session) return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
 
-  const res = await query(
-    `SELECT e.*, p.full_name AS person_name
-     FROM lich_nha.events e
-     LEFT JOIN lich_nha.persons p ON p.id = e.source_person_id
-     WHERE e.family_id = $1
-       AND (e.visibility = 'ca_nha' OR e.owner_member_id = $2)
-     ORDER BY e.active DESC, e.kind ASC, e.title ASC`,
-    [session.family.id, session.member.id]
-  );
+  const scope = req.nextUrl.searchParams.get('scope');
+  let sql = `
+    SELECT e.*, p.full_name AS person_name
+    FROM lich_nha.events e
+    LEFT JOIN lich_nha.persons p ON p.id = e.source_person_id
+    WHERE e.family_id = $1
+      AND (e.visibility = 'ca_nha' OR e.owner_member_id = $2)
+  `;
+  const params: any[] = [session.family.id, session.member.id];
+
+  if (scope === 'mine') {
+    sql += ' AND e.owner_member_id = $2 AND e.source_contact_id IS NULL';
+  } else if (scope === 'family') {
+    sql += " AND e.visibility = 'ca_nha' AND e.owner_member_id IS NULL";
+  }
+
+  sql += ' ORDER BY e.active DESC, e.kind ASC, e.title ASC';
+  const res = await query(sql, params);
 
   const today = todayVnIso();
   const in10Years = addMonthsIso(today, 120);
@@ -46,18 +55,23 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const session = await getSessionMember();
   if (!session) return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
-  if (session.member.role !== 'admin') {
-    return NextResponse.json({ error: 'Chỉ quản trị mới thêm được sự kiện.' }, { status: 403 });
-  }
 
   const body = await req.json().catch(() => ({}));
   const title = String(body.title || '').trim();
   if (!title) return NextResponse.json({ error: 'Chưa nhập tên sự kiện.' }, { status: 400 });
 
-  const kind = body.kind || 'gio';
+  const isFamilyManage = body.scope === 'family' && session.member.role === 'admin';
+  const kind = body.kind || 'ky_niem';
   const calendar = body.calendar || 'am';
   const repeat = body.repeat || 'nam';
-  const visibility = body.visibility === 'rieng' ? 'rieng' : 'ca_nha';
+  const visibility = isFamilyManage
+    ? body.visibility === 'rieng'
+      ? 'rieng'
+      : 'ca_nha'
+    : body.visibility === 'ca_nha'
+      ? 'ca_nha'
+      : 'rieng';
+  const ownerMemberId = isFamilyManage && visibility === 'ca_nha' ? null : session.member.id;
 
   const colorMap: Record<string, string> = {
     gio: '#9B1C1C',
@@ -81,12 +95,12 @@ export async function POST(req: NextRequest) {
       kind,
       title,
       visibility,
-      visibility === 'rieng' ? session.member.id : null,
+      ownerMemberId,
       calendar,
-      calendar === 'am' ? Number(body.lunar_day) || null : null,
-      calendar === 'am' ? Number(body.lunar_month) || null : null,
-      calendar === 'duong' ? Number(body.solar_day) || null : null,
-      calendar === 'duong' ? Number(body.solar_month) || null : null,
+      calendar === 'am' && repeat === 'nam' ? Number(body.lunar_day) || null : null,
+      calendar === 'am' && repeat === 'nam' ? Number(body.lunar_month) || null : null,
+      calendar === 'duong' && repeat === 'nam' ? Number(body.solar_day) || null : null,
+      calendar === 'duong' && repeat === 'nam' ? Number(body.solar_month) || null : null,
       calendar === 'tiet_khi' ? Number(body.term_index ?? 1) : null,
       repeat,
       repeat === 'mot_lan' ? body.one_time_date || null : null,

@@ -2,13 +2,14 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { KeyRound, UserCheck, ArrowLeft, BookOpen } from 'lucide-react';
+import { KeyRound, UserCheck, ArrowLeft, BookOpen, Lock } from 'lucide-react';
 
 interface MemberOption {
   id: string;
   display_name: string;
   role: string;
   big_text: boolean;
+  has_pin?: boolean;
 }
 
 export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
@@ -16,6 +17,8 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
   const [stepToken, setStepToken] = useState<string | null>(null);
   const [familyName, setFamilyName] = useState('');
   const [members, setMembers] = useState<MemberOption[]>([]);
+  const [pinTarget, setPinTarget] = useState<MemberOption | null>(null);
+  const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -48,7 +51,7 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
     }
   }
 
-  async function handleSelectMember(memberId: string) {
+  async function submitMemberLogin(memberId: string, enteredPin?: string) {
     if (!stepToken) return;
     setError('');
     setLoading(true);
@@ -56,10 +59,14 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
       const res = await fetch('/api/auth/select-member', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stepToken, memberId }),
+        body: JSON.stringify({ stepToken, memberId, pin: enteredPin }),
       });
       const data = await res.json();
       if (!res.ok) {
+        if (data.needPin && !pinTarget) {
+          const found = members.find((m) => m.id === memberId) || null;
+          setPinTarget(found);
+        }
         setError(data.error || 'Không vào được, mình thử lại nhé.');
       } else {
         onLoggedIn();
@@ -71,13 +78,27 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
     }
   }
 
+  function handleMemberClick(m: MemberOption) {
+    setError('');
+    if (m.has_pin) {
+      setPinTarget(m);
+      setPin('');
+      return;
+    }
+    submitMemberLogin(m.id);
+  }
+
   return (
     <div className="min-h-screen bg-[#FFF8EC] text-[#3B2A1A] flex flex-col items-center justify-center px-4 py-8">
       <div className="w-full max-w-md rounded-3xl border-2 border-[#E6D5BE] bg-[#FFFDF8] p-6 shadow-sm">
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold text-[#9B1C1C]">TPAI Lịch nhà mình</h1>
           <p className="mt-2 text-lg text-[#6B5340]">
-            {stepToken ? `Chào mừng về ${familyName}` : 'Nhập mã gia đình 6 số để vào'}
+            {pinTarget
+              ? `Nhập mã riêng của ${pinTarget.display_name}`
+              : stepToken
+                ? `Chào mừng về ${familyName}`
+                : 'Nhập mã gia đình 6 số để vào'}
           </p>
         </div>
 
@@ -130,6 +151,54 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
               </Link>
             </p>
           </form>
+        ) : pinTarget ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              submitMemberLogin(pinTarget.id, pin);
+            }}
+            className="space-y-5"
+          >
+            <div>
+              <label htmlFor="member-pin" className="block text-lg font-semibold mb-2">
+                Mã riêng (4 chữ số)
+              </label>
+              <input
+                id="member-pin"
+                type="password"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={4}
+                autoFocus
+                placeholder="• • • •"
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                className="w-full rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] px-4 py-4 text-center text-3xl font-bold tracking-[0.5em] text-[#3B2A1A] focus:border-[#9B1C1C] focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading || pin.length < 4}
+              className="touch-btn w-full min-h-[56px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#9B1C1C] px-6 py-3 text-xl font-bold text-[#FFF8EC] transition hover:bg-[#7F1D1D] disabled:opacity-50"
+            >
+              <Lock className="h-6 w-6" />
+              <span>{loading ? 'Đang kiểm tra...' : 'Mở khóa và vào app'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setPinTarget(null);
+                setPin('');
+                setError('');
+              }}
+              className="touch-btn w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#E6D5BE] bg-white px-4 py-2 text-lg font-medium text-[#6B5340]"
+            >
+              <ArrowLeft className="h-5 w-5" />
+              <span>Chọn tên khác</span>
+            </button>
+          </form>
         ) : (
           <div className="space-y-4">
             <p className="text-lg font-semibold text-center">Mình là ai trong nhà?</p>
@@ -139,13 +208,21 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
                   key={m.id}
                   type="button"
                   disabled={loading}
-                  onClick={() => handleSelectMember(m.id)}
-                  className="touch-btn min-h-[60px] flex items-center justify-between rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] px-5 py-3 text-left text-xl font-bold text-[#3B2A1A] transition hover:border-[#9B1C1C] hover:bg-[#F7ECDA]"
+                  onClick={() => handleMemberClick(m)}
+                  className="touch-btn min-h-[64px] flex items-center justify-between rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] px-5 py-3 text-left transition hover:border-[#9B1C1C] hover:bg-[#F7ECDA]"
                 >
-                  <span>{m.display_name}</span>
+                  <div>
+                    <span className="block text-xl font-bold text-[#3B2A1A]">{m.display_name}</span>
+                    {m.has_pin && (
+                      <span className="mt-0.5 inline-flex items-center gap-1 text-sm font-medium text-[#6B5340]">
+                        <Lock className="h-3.5 w-3.5 text-[#9B1C1C]" />
+                        <span>có mã riêng</span>
+                      </span>
+                    )}
+                  </div>
                   <span className="inline-flex items-center gap-1.5 text-base font-medium text-[#9B1C1C]">
                     <UserCheck className="h-5 w-5" />
-                    Chọn tên này
+                    <span>Chọn tên này</span>
                   </span>
                 </button>
               ))}

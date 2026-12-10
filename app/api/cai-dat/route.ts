@@ -11,7 +11,8 @@ export async function GET() {
   }
 
   const membersRes = await query(
-    'SELECT id, display_name, role, big_text, zalo_chat_id FROM lich_nha.members WHERE family_id = $1 ORDER BY created_at ASC',
+    `SELECT id, display_name, role, big_text, zalo_chat_id, color, (pin_hash IS NOT NULL) AS has_pin
+     FROM lich_nha.members WHERE family_id = $1 ORDER BY created_at ASC`,
     [session.family.id]
   );
 
@@ -60,6 +61,16 @@ export async function PATCH(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => ({}));
+
+  if (body.clear_pin_member_id) {
+    await query(
+      'UPDATE lich_nha.members SET pin_hash = NULL WHERE id = $1 AND family_id = $2',
+      [body.clear_pin_member_id, session.family.id]
+    );
+    await query('DELETE FROM lich_nha.login_attempts WHERE key = $1', [
+      `pin:${body.clear_pin_member_id}`,
+    ]);
+  }
 
   if (body.new_family_code) {
     const code = String(body.new_family_code).trim();

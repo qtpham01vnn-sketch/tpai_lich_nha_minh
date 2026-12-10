@@ -83,6 +83,39 @@ export async function clearAttempts(ip: string) {
   return limiter.clearIp(ip);
 }
 
+export async function checkPinRateLimit(memberId: string) {
+  return limiter.checkAllowed(`pin:${memberId}`);
+}
+
+export async function recordPinFailure(memberId: string) {
+  const now = Date.now();
+  const nowIso = new Date(now).toISOString();
+  const key = `pin:${memberId}`;
+  const prev = await pgAttemptStore.getRow(key);
+  let count = 1;
+  let windowStart = nowIso;
+  let lockedUntil: string | null = null;
+  if (prev && now - new Date(prev.window_start).getTime() <= 15 * 60 * 1000) {
+    count = Number(prev.fail_count || 0) + 1;
+    windowStart = prev.window_start;
+  }
+  if (count >= 5) {
+    lockedUntil = new Date(now + 15 * 60 * 1000).toISOString();
+  }
+  await pgAttemptStore.upsertRow({
+    key,
+    fail_count: count,
+    window_start: windowStart,
+    locked_until: lockedUntil,
+    updated_at: nowIso,
+  });
+  return { locked: Boolean(lockedUntil), remaining: Math.max(0, 5 - count) };
+}
+
+export async function clearPinFailures(memberId: string) {
+  return pgAttemptStore.deleteRow(`pin:${memberId}`);
+}
+
 export interface SessionInfo {
   member: {
     id: string;
@@ -90,6 +123,8 @@ export interface SessionInfo {
     display_name: string;
     role: 'admin' | 'member';
     big_text: boolean;
+    color: string;
+    has_pin: boolean;
     zalo_chat_id: string | null;
   };
   family: {
@@ -109,7 +144,8 @@ export async function getSessionMember(): Promise<SessionInfo | null> {
   const res = await query(
     `SELECT
        m.id AS m_id, m.family_id AS m_family_id, m.display_name AS m_display_name,
-       m.role AS m_role, m.big_text AS m_big_text, m.zalo_chat_id AS m_zalo_chat_id,
+       m.role AS m_role, m.big_text AS m_big_text, m.color AS m_color,
+       (m.pin_hash IS NOT NULL) AS m_has_pin, m.zalo_chat_id AS m_zalo_chat_id,
        f.id AS f_id, f.name AS f_name, f.ics_token AS f_ics_token, f.settings AS f_settings,
        d.id AS d_id
      FROM lich_nha.devices d
@@ -133,6 +169,8 @@ export async function getSessionMember(): Promise<SessionInfo | null> {
       display_name: r.m_display_name,
       role: r.m_role,
       big_text: Boolean(r.m_big_text),
+      color: r.m_color || '#92400E',
+      has_pin: Boolean(r.m_has_pin),
       zalo_chat_id: r.m_zalo_chat_id,
     },
     family: {

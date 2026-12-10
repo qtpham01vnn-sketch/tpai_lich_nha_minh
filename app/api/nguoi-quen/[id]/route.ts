@@ -13,8 +13,8 @@ export async function PATCH(
 
   const check = await query(
     `SELECT id FROM lich_nha.contacts
-     WHERE id = $1 AND family_id = $2 AND (owner_member_id = $3 OR $4 = 'admin')`,
-    [id, session.family.id, session.member.id, session.member.role]
+     WHERE id = $1 AND family_id = $2 AND owner_member_id = $3`,
+    [id, session.family.id, session.member.id]
   );
   if (check.rows.length === 0) {
     return NextResponse.json({ error: 'Không có quyền sửa người quen này.' }, { status: 403 });
@@ -59,9 +59,9 @@ export async function DELETE(
 
   const del = await query(
     `DELETE FROM lich_nha.contacts
-     WHERE id = $1 AND family_id = $2 AND (owner_member_id = $3 OR $4 = 'admin')
+     WHERE id = $1 AND family_id = $2 AND owner_member_id = $3
      RETURNING id`,
-    [id, session.family.id, session.member.id, session.member.role]
+    [id, session.family.id, session.member.id]
   );
   if (del.rows.length === 0) {
     return NextResponse.json({ error: 'Không có quyền xóa.' }, { status: 403 });

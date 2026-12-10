@@ -20,6 +20,8 @@ interface DayCell {
     color: string;
     lunar_label: string;
     is_tien_thuong: boolean;
+    visibility?: 'rieng' | 'ca_nha';
+    owner_member_id?: string | null;
   }>;
 }
 
@@ -29,12 +31,16 @@ function LichThangInner() {
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [days, setDays] = useState<DayCell[]>([]);
   const [selected, setSelected] = useState<DayCell | null>(null);
+  const [memberId, setMemberId] = useState<string>('');
+  const [memberColor, setMemberColor] = useState<string>('#BE185D');
 
   useEffect(() => {
     fetch(`/api/lich-thang?year=${year}&month=${month}`, { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => {
         setDays(d.days || []);
+        if (d.member_id) setMemberId(d.member_id);
+        if (d.member_color) setMemberColor(d.member_color);
         const todayIso = now.toISOString().slice(0, 10);
         const match = (d.days || []).find((x: DayCell) => x.iso === todayIso);
         setSelected(match || d.days?.[0] || null);
@@ -121,17 +127,42 @@ function LichThangInner() {
                   {d.lunar_short}
                 </span>
                 <div className="flex flex-wrap justify-center gap-1 min-h-[8px]">
-                  {d.occurrences.slice(0, 3).map((occ) => (
-                    <span
-                      key={occ.id}
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: occ.color || '#9B1C1C' }}
-                    />
-                  ))}
+                  {d.occurrences.slice(0, 3).map((occ) => {
+                    const dotColor =
+                      occ.visibility === 'rieng' && occ.owner_member_id === memberId
+                        ? memberColor
+                        : occ.color || '#9B1C1C';
+                    return (
+                      <span
+                        key={occ.id}
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: dotColor }}
+                      />
+                    );
+                  })}
                 </div>
               </button>
             );
           })}
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-[#E6D5BE] pt-2.5 text-xs sm:text-sm text-[#6B5340]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: memberColor }} />
+            <span>Ngày riêng của tôi</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#9B1C1C]" />
+            <span>Ngày giỗ</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#C2410C]" />
+            <span>Sinh nhật</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#A16207]" />
+            <span>Cúng / Lễ</span>
+          </span>
         </div>
       </div>
 

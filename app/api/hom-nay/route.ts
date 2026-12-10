@@ -52,6 +52,24 @@ export async function GET(req: NextRequest) {
   );
   const letter = letterRes.rows[0] || null;
 
+  // Đếm thư tay đã tới ngày mà chưa mở
+  const unreadRes = await query(
+    `SELECT count(*)::int AS cnt
+     FROM lich_nha.letters l
+     WHERE l.family_id = $1
+       AND l.to_member_id = $2
+       AND l.opened_at IS NULL
+       AND (
+         (l.show_on IS NOT NULL AND l.show_on <= $3::date)
+         OR EXISTS (
+           SELECT 1 FROM lich_nha.occurrences o
+           WHERE o.event_id = l.event_id AND o.solar_date <= $3::date AND o.is_tien_thuong = false
+         )
+       )`,
+    [family.id, member.id, todayStr]
+  );
+  const unread_letters_count = unreadRes.rows[0]?.cnt ?? 0;
+
   // 2. Các dịp trong 3 ngày tới (lọc quyền xem ở máy chủ!)
   const endStr = addDaysStr(todayStr, 3);
   const occRes = await query(
@@ -176,18 +194,19 @@ export async function GET(req: NextRequest) {
     ? jdFromDate(tetSolar.day, tetSolar.month, tetSolar.year) - todayJd
     : null;
 
-  // 5. Ghi chú việc vặt (chỉ hiện hạn hôm nay và việc quá hạn chưa xong; hạn sau hôm nay xem ở trang Ghi chú)
+  // 5. Ghi chú việc vặt (chỉ hiện ghi chú ca_nha hoặc của chính mình; hạn hôm nay hoặc quá hạn chưa xong)
   const notesRes = await query(
-    `SELECT id, text, due_date::text, done
+    `SELECT id, text, due_date::text, done, visibility, member_id
      FROM lich_nha.quick_notes
      WHERE family_id = $1
+       AND (visibility = 'ca_nha' OR member_id = $3)
        AND (
          (done = false AND (due_date IS NULL OR due_date <= $2::date))
          OR (done = true AND due_date = $2::date)
        )
      ORDER BY done ASC, due_date ASC NULLS LAST, created_at DESC
      LIMIT 10`,
-    [family.id, todayStr]
+    [family.id, todayStr, member.id]
   );
 
   // 6. Thời tiết
@@ -211,6 +230,7 @@ export async function GET(req: NextRequest) {
     },
     weather: weatherText,
     letter,
+    unread_letters_count,
     greeting,
     counters: {
       couple: coupleDuration,

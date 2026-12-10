@@ -36,6 +36,7 @@ interface HomNayData {
     opened_at: string | null;
     from_name: string;
   } | null;
+  unread_letters_count?: number;
   greeting: {
     id: string;
     kind: string;
@@ -243,6 +244,20 @@ export function TodayScreen({ member }: { member: MemberInfo }) {
         </div>
       )}
 
+      {/* Báo có thư chưa đọc */}
+      {(data.unread_letters_count ?? 0) > 0 && (
+        <Link
+          href="/cua-toi?tab=thu-tay"
+          className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[#C2410C] bg-[#FEF3C7] px-4 py-3 text-[#9B1C1C] font-bold text-lg"
+        >
+          <span className="inline-flex items-center gap-2">
+            <MailOpen className="h-5 w-5 shrink-0" />
+            <span>Bạn có {data.unread_letters_count} thư chưa đọc</span>
+          </span>
+          <span className="underline">Mở hộp thư</span>
+        </Link>
+      )}
+
       {/* 1. Lời chúc buổi sáng hoặc Thư tay hẹn ngày */}
       {data.letter ? (
         <section
@@ -427,7 +442,7 @@ export function TodayScreen({ member }: { member: MemberInfo }) {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-2xl font-bold text-[#3B2A1A]">Việc vặt hôm nay</h2>
           <Link
-            href="/ghi-chu"
+            href="/cua-toi?tab=ghi-chu"
             className="text-base font-semibold text-[#9B1C1C] underline underline-offset-4"
           >
             Xem tất cả

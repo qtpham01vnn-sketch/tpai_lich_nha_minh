@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
     await clearAttempts(ip);
 
     const memRes = await query(
-      `SELECT id, display_name, role, big_text
+      `SELECT id, display_name, role, big_text, color, (pin_hash IS NOT NULL) AS has_pin
        FROM lich_nha.members
        WHERE family_id = $1
        ORDER BY CASE WHEN role = 'admin' THEN 0 ELSE 1 END, created_at ASC`,

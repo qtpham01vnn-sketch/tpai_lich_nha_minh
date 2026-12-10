@@ -43,9 +43,12 @@ App không cần tải trên kho ứng dụng. Mở đường dẫn rồi "thêm
 
 1. Nhập **mã gia đình 6 số** (hỏi Ba). Mã này là chìa khóa nhà mình, **không gửi cho người ngoài**.
 2. Bấm vào **tên của mình** (Ba, Mẹ, Con trai lớn, Con trai út).
-3. Xong. Điện thoại **tự nhớ trong 1 năm**, lần sau mở ra là vào luôn, không phải nhập lại.
+3. Nếu tên đó có **ổ khóa** (đã đặt mã riêng 4 số), nhập mã riêng của mình.
+4. Xong. Điện thoại **tự nhớ trong 1 năm**, lần sau mở ra là vào luôn, không phải nhập lại.
 
 Nhập sai mã 5 lần thì app khóa 15 phút cho an toàn. Đợi một chút rồi thử lại.
+
+**Nên đặt mã riêng 4 số** (mục 8, phần Cài đặt của tôi). Có mã riêng thì người khác trong nhà không chọn tên mình để xem phần riêng được.
 
 ---
 
@@ -92,38 +95,58 @@ Cách dùng:
 
 ## 7. Ghi chú việc vặt
 
-Dùng cho việc lặt vặt hằng ngày: đi khám bệnh, đóng tiền điện, đón cháu...
+Dùng cho việc lặt vặt hằng ngày: đi khám bệnh, đóng tiền điện, đón cháu... Ghi chú nằm trong trang **Của tôi**.
 
 1. Gõ việc vào ô trống. **Ngại gõ thì bấm nút micro trên bàn phím** rồi nói, điện thoại tự ra chữ.
-2. Chọn ngày cần làm (Ngày / Tháng / Năm), bấm **Thêm việc**.
-3. Làm xong thì bấm ô vuông.
+2. Chọn ngày cần làm (Ngày / Tháng / Năm).
+3. Việc của riêng mình thì để nguyên. Việc cả nhà cùng biết (ví dụ "Chủ nhật dọn nhà") thì tick **Việc chung cả nhà**.
+4. Bấm **Thêm việc**. Làm xong thì bấm ô vuông.
 
-Việc của hôm nay sẽ hiện ngay ở màn Hôm nay.
+Việc của hôm nay (của mình và việc chung) hiện ngay ở màn Hôm nay. Việc riêng của người khác thì mình không thấy.
 
 ---
 
-## 8. Bạn bè, người quen
+## 8. Trang "Của tôi" (không gian riêng của mỗi người)
 
-Nhớ sinh nhật đồng nghiệp, bạn bè, hàng xóm, học viên... không trộn với chuyện trong nhà.
+Mỗi người trong nhà có một trang riêng, bấm **Của tôi** trên menu. Trong đó có 5 phần:
 
+**a. Ngày riêng của tôi:** sinh nhật bạn, ngày kỷ niệm, việc lặp lại của riêng mình.
+1. Bấm **Thêm ngày riêng**, chọn loại (Sinh nhật, Kỷ niệm, Việc lặp, Khác).
+2. Chọn **âm lịch** hay **dương lịch**, chọn ngày, chọn lặp **hằng năm**, **hằng tháng** hay **một lần**.
+3. Mặc định **chỉ mình thấy**. Muốn cả nhà cùng nhớ thì bật **Cả nhà thấy**.
+4. Bấm **Lưu ngày riêng**. Đến gần ngày, app nhắc ở màn Hôm nay của mình.
+
+**b. Người quen của tôi:** nhớ sinh nhật đồng nghiệp, bạn bè, hàng xóm, học viên...
 1. Bấm **Thêm người quen**.
 2. Nhập tên (ví dụ "Anh Hùng KCS"), chọn **nhãn**: Bạn bè, Đồng nghiệp, Hàng xóm, Họ hàng xa, Học viên, Đối tác. Muốn thêm nhãn mới cũng được.
 3. Nhập ngày sinh, chọn **âm lịch** hay **dương lịch**. **Không biết năm sinh thì để trống.**
-4. Chọn **ai thấy**:
-   - **Chỉ mình tôi** (mặc định): người khác trong nhà không thấy.
-   - **Cả nhà thấy**: dùng cho người quen chung như hàng xóm.
-5. Bấm **Lưu người quen**.
+4. Chọn **ai thấy**: **Chỉ mình tôi** (mặc định) hoặc **Cả nhà thấy** (người quen chung như hàng xóm).
+5. Bấm **Lưu người quen**. Đến ngày, bấm **Soạn lời chúc** để có sẵn câu chúc, chép dán vào Zalo gửi đi.
 
-Đến ngày, bấm **Soạn lời chúc** để có sẵn câu chúc hợp với người đó, chép dán vào Zalo gửi đi.
+**c. Ghi chú của tôi:** việc vặt (xem mục 7).
+
+**d. Thư tay:** ai cũng viết được thư cho người khác trong nhà, hẹn ngày hiện.
+1. Chọn người nhận, chọn ngày, viết lời nhắn, bấm **Cất thư chờ đến ngày**.
+2. Đúng ngày, thư hiện ở đầu màn Hôm nay của người nhận. **Chỉ người gửi và người nhận thấy.**
+3. **Thư đã nhận:** đọc lại bất cứ lúc nào, lỡ ngày vẫn còn. Thư chưa tới ngày thì chưa hiện, giữ bất ngờ.
+4. **Thư đã gửi:** xem người nhận đã mở chưa; chưa tới ngày thì còn sửa, xóa được.
+
+**e. Cài đặt của tôi:**
+- **Chữ to:** bật thì chữ, nút to hơn. Menu vẫn đầy đủ như mọi người.
+- **Màu của tôi:** ngày riêng của mình hiện chấm màu này trên Lịch tháng.
+- **Mã riêng 4 số:** đặt để giữ phần riêng của mình. Quên thì nhờ Ba xóa mã rồi đặt lại. Ba xóa mã được nhưng **không xem được** phần riêng của mình.
+- **Đổi người dùng:** khi máy dùng chung, đổi sang tên người khác.
+
+**Ai thấy gì?** Phần riêng (ngày riêng, người quen, ghi chú riêng, thư) **chỉ chủ nhân thấy, kể cả Ba cũng không thấy**. Phần chung (cúng, giỗ, sinh nhật người trong nhà, việc chung) cả nhà thấy.
 
 ---
 
-## 9. Dành cho Ba (quản trị)
+## 9. Dành cho Ba (Quản lý nhà)
 
-Ba có thêm 3 mục: **Sự kiện, Thư tay, Cài đặt**.
+Ba có thêm mục **Quản lý nhà**, gồm **Sự kiện chung** và **Cài đặt gia đình**. Đây là phần chung của cả nhà; phần riêng của từng người Ba không xem, không sửa.
 
-**Sự kiện:** thêm ngày giỗ, sinh nhật, lễ, việc riêng.
-1. Bấm **Thêm sự kiện**, chọn loại (Ngày giỗ, Sinh nhật, Lễ, Việc riêng...).
+**Sự kiện chung:** ngày giỗ, sinh nhật người trong nhà, lễ, cúng.
+1. Bấm **Thêm sự kiện**, chọn loại (Ngày giỗ, Sinh nhật, Lễ...).
 2. Chọn **âm lịch** hay **dương lịch**, nhập ngày.
 3. Lưu xong app tự tính lịch cho các năm tới. Mỗi thẻ có dòng **Sắp tới** để kiểm lại ngày.
 4. Muốn đổi thì bấm **Sửa**. Tạm không nhắc nữa thì bấm **Đang bật** để tắt.
@@ -133,14 +156,10 @@ Ngày giỗ tính theo âm lịch, app tự lo:
 - Người mất trong tháng nhuận thì giỗ vào **tháng thường**.
 - Có nhắc **cúng tiên thường** chiều hôm trước ngày giỗ.
 
-**Thư tay:** viết thư riêng cho một người trong nhà, hẹn ngày hiện.
-1. Chọn người nhận, chọn ngày (Ngày / Tháng / Năm), viết lời nhắn, bấm **Cất thư chờ đến ngày**.
-2. Đúng ngày đó, thư hiện ở đầu màn Hôm nay của người nhận. **Chỉ người nhận thấy.**
-3. Thư chỉ hiện **đúng ngày hẹn**. Nên hẹn vào ngày chắc chắn người nhận mở app.
-
-**Cài đặt:**
+**Cài đặt gia đình:**
 - Phong tục: cúng Rằm ngày 14 hay 15, giỗ ngày 30 tháng thiếu thì cúng ngày nào, có nhắc tiên thường không, đếm 7 / 49 / 100 ngày có tính ngày mất không.
-- **Chế độ chữ to** cho từng người (Mẹ đang bật: chữ to, nút to, chỉ còn màn Hôm nay và Ghi chú cho đỡ rối).
+- **Chế độ chữ to** cho từng người (mỗi người cũng tự bật được trong Của tôi).
+- **Xóa mã riêng** cho người quên mã (không xem được phần riêng của họ).
 - **Đổi mã gia đình**: nhập mã 6 số mới, bấm **Lưu cài đặt**. Đổi xong nhắn mã mới cho người trong nhà.
 - Mã Zalo, đường dẫn lịch điện thoại (xem mục 10, 11).
 - Nếu có người nhập sai mã nhiều lần, Cài đặt hiện **dòng đỏ cảnh báo**.

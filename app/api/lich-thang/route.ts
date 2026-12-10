@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
   const occRes = await query(
     `SELECT
        o.id, o.solar_date::text, o.lunar_label, o.is_tien_thuong, o.status,
-       e.id AS event_id, e.kind, e.title, e.color
+       e.id AS event_id, e.kind, e.title, e.color, e.visibility, e.owner_member_id
      FROM lich_nha.occurrences o
      JOIN lich_nha.events e ON e.id = o.event_id
      WHERE o.family_id = $1
@@ -54,5 +54,11 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  return NextResponse.json({ year, month, days });
+  return NextResponse.json({
+    year,
+    month,
+    member_id: session.member.id,
+    member_color: session.member.color,
+    days,
+  });
 }
