@@ -226,7 +226,21 @@ export async function GET(req: NextRequest) {
     [family.id, todayStr, member.id]
   );
 
-  // 6. Thời tiết
+  // 6. Kỷ niệm ngày này các năm trước
+  const memRes = await query(
+    `SELECT id, taken_on::text, caption, url
+     FROM lich_nha.photos
+     WHERE family_id = $1
+       AND taken_on IS NOT NULL
+       AND taken_on < $2::date
+       AND EXTRACT(MONTH FROM taken_on) = EXTRACT(MONTH FROM $2::date)
+       AND EXTRACT(DAY FROM taken_on) = EXTRACT(DAY FROM $2::date)
+     ORDER BY taken_on DESC
+     LIMIT 6`,
+    [family.id, todayStr]
+  );
+
+  // 7. Thời tiết
   const w = settings.weather || {};
   const weatherText = await getWeatherSummary(
     w.place || 'Tân An, Đồng Nai',
@@ -257,5 +271,6 @@ export async function GET(req: NextRequest) {
     },
     upcoming,
     quick_notes: notesRes.rows,
+    memories_last_year: memRes.rows,
   });
 }

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { AuthGuard } from '@/components/AuthGuard';
 import { parseNoteStyle, noteStyleClass } from '@/lib/note-style';
+import { MemoryAlbumSection } from '@/components/MemoryAlbumSection';
 
 function relativeTimeVi(iso: string): string {
   const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
@@ -31,7 +32,7 @@ function relativeTimeVi(iso: string): string {
   return new Date(iso).toLocaleDateString('vi-VN');
 }
 
-function NhaMinhInner({ memberId }: { memberId: string }) {
+function NhaMinhInner({ memberId, isAdmin }: { memberId: string; isAdmin: boolean }) {
   const [data, setData] = useState<any>(null);
   const [posts, setPosts] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(false);
@@ -394,10 +395,24 @@ function NhaMinhInner({ memberId }: { memberId: string }) {
           </div>
         )}
       </section>
+
+      {/* 5. Album ảnh kỷ niệm & Video gia đình */}
+      <MemoryAlbumSection
+        title="Album kỷ niệm & Ghép Video Nhà mình"
+        defaultCaption="Kỷ niệm Nhà mình"
+        currentMemberId={memberId}
+        isAdmin={isAdmin}
+      />
     </div>
   );
 }
 
 export default function NhaMinhPage() {
-  return <AuthGuard>{({ member }) => <NhaMinhInner memberId={member.id} />}</AuthGuard>;
+  return (
+    <AuthGuard>
+      {({ member }) => (
+        <NhaMinhInner memberId={member.id} isAdmin={member.role === 'admin'} />
+      )}
+    </AuthGuard>
+  );
 }

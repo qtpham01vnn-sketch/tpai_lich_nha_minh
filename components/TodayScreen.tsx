@@ -70,6 +70,12 @@ interface HomNayData {
     due_date: string | null;
     done: boolean;
   }>;
+  memories_last_year?: Array<{
+    id: string;
+    taken_on: string;
+    caption: string | null;
+    url: string;
+  }>;
 }
 
 const CACHE_KEY = 'lich_nha_hom_nay_cache_v1';
@@ -538,6 +544,28 @@ export function TodayScreen({ member }: { member: MemberInfo }) {
           })}
         </div>
       </section>
+
+      {data.memories_last_year && data.memories_last_year.length > 0 && (
+        <section className="space-y-3 rounded-3xl border-2 border-[#E6D5BE] bg-[#FFFDF8] p-5 shadow-sm">
+          <h2 className="flex items-center gap-2 text-2xl font-bold text-[#9B1C1C]">
+            <Sparkles className="h-6 w-6" />
+            <span>Kỷ niệm ngày này năm trước</span>
+          </h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {data.memories_last_year.map((m) => (
+              <div key={m.id} className="overflow-hidden rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC]">
+                <img src={m.url} alt={m.caption || 'Kỷ niệm'} className="h-32 w-full object-cover" />
+                <div className="p-2">
+                  <p className="text-xs font-bold text-[#9B1C1C]">
+                    {m.taken_on.split('-').reverse().join('/')}
+                  </p>
+                  {m.caption && <p className="line-clamp-2 text-sm text-[#3B2A1A]">{m.caption}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

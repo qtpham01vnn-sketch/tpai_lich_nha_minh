@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { AuthGuard } from '@/components/AuthGuard';
 import { buildVanKhan } from '@/lib/van-khan';
+import { MemoryAlbumSection } from '@/components/MemoryAlbumSection';
 
 interface OccDetail {
   id: string;
@@ -47,7 +48,15 @@ interface MemberItem {
   display_name: string;
 }
 
-function DipDetailInner({ isBig }: { isBig: boolean }) {
+function DipDetailInner({
+  isBig,
+  memberId,
+  isAdmin,
+}: {
+  isBig: boolean;
+  memberId: string;
+  isAdmin: boolean;
+}) {
   const params = useParams<{ id: string }>();
   const [occ, setOcc] = useState<OccDetail | null>(null);
   const [items, setItems] = useState<ChecklistItem[]>([]);
@@ -348,10 +357,28 @@ function DipDetailInner({ isBig }: { isBig: boolean }) {
           </div>
         )}
       </section>
+
+      <MemoryAlbumSection
+        takenOn={occ.solar_date}
+        defaultCaption={occ.title}
+        lunarLabel={occ.lunar_label}
+        currentMemberId={memberId}
+        isAdmin={isAdmin}
+      />
     </div>
   );
 }
 
 export default function DipDetailPage() {
-  return <AuthGuard>{({ member }) => <DipDetailInner isBig={member.big_text} />}</AuthGuard>;
+  return (
+    <AuthGuard>
+      {({ member }) => (
+        <DipDetailInner
+          isBig={member.big_text}
+          memberId={member.id}
+          isAdmin={member.role === 'admin'}
+        />
+      )}
+    </AuthGuard>
+  );
 }
