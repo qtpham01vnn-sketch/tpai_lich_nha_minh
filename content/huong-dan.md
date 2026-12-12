@@ -181,15 +181,31 @@ Ngày giỗ tính theo âm lịch, app tự lo:
 
 ---
 
-## 10. Pu nhắc qua Zalo
+## 10. Pu nhắc và trò chuyện qua Zalo (2 chiều)
 
-**Pu** là trợ lý Zalo của Ba, đang ở trong nhóm Zalo gia đình.
+**Pu** là trợ lý Zalo của nhà mình (**Bot Trợ lý TPAI**), dùng được cả trong nhóm gia đình và nhắn riêng cho từng người (Ba, Mẹ, Kent, Chip).
 
-- Mỗi sáng khoảng **6 đến 7 giờ**, Pu nhắn vào nhóm gia đình 1 tin: lời chúc buổi sáng, dịp hôm nay, ngày mai, 3 ngày nữa và việc còn phải chuẩn bị.
-- Sinh nhật người quen để **"Chỉ mình tôi"** thì Pu **nhắn riêng** cho người đó, không nhắn vào nhóm.
-- Không cần mở app vẫn nhận được nhắc. Ai không quen dùng app chỉ cần đọc Zalo.
+- **Nhắc tự động mỗi sáng (6 đến 7 giờ):** Pu nhắn vào nhóm gia đình dịp hôm nay, ngày mai, 3 ngày nữa và việc cần chuẩn bị. Sinh nhật người quen để **"Chỉ mình tôi"** thì Pu **nhắn riêng** cho đúng người đó.
+- **Hỏi Pu bất cứ lúc nào:**
+  - Trong nhóm gia đình: gõ `@Bot Trợ lý TPAI` rồi hỏi lịch chung (ví dụ *"ngày mai nhà mình có lịch gì?"*). Trong nhóm, Pu **tuyệt đối giữ bí mật**, không bao giờ nói việc riêng của ai.
+  - Nhắn riêng cho Pu: cả 4 người trong nhà đều nhắn riêng được để hỏi **cả việc chung lẫn việc riêng của chính mình** (như sinh nhật người quen, việc riêng). Mỗi người chỉ xem được phần của mình.
+- **Nhờ Pu ghi nhanh từ Zalo:**
+  - Nhắn `ghi chú: mua thêm nhang đèn` -> Pu tự lưu vào Ghi chú (nhắn riêng thì lưu riêng, nhắn trong nhóm thì lưu chung).
+  - Nhắn `xong việc: chuẩn bị lễ` -> Pu tự đánh dấu đã xong việc đó trên app.
 
-Pu chỉ nhắn được khi Ba đã bật trong Cài đặt (xem phần "Cách hoạt động" ở cuối).
+---
+
+## 10b. Kho Ảnh kỷ niệm, Ghép Video có nhạc & Văn khấn chuẩn
+
+**a. Kho Ảnh kỷ niệm & Ghép Video (tab Kỷ niệm trên menu):**
+1. Bấm **Kỷ niệm** trên thanh menu (hoặc bấm vào một ngày trên **Lịch tháng** rồi chọn **Ảnh kỷ niệm ngày này**, hoặc mở trang chi tiết một dịp lễ/giỗ).
+2. Chọn **ngày kỷ niệm**, nhập **lời ghi nhớ ngắn** (ví dụ *"Mùng 1 Tết cả nhà sum họp"*), rồi bấm **Thêm ảnh kỷ niệm** (chọn nhiều ảnh cùng lúc được, app tự nén gọn).
+3. Muốn làm video kỷ niệm: bấm **Ghép ảnh thành Video**, chọn **nhạc nền không lời có sẵn** (Ấm áp gia đình, Hoài niệm êm dịu, Sum họp rộn ràng) hoặc chọn **file nhạc `.mp3 / .m4a` có lời từ máy**, rồi bấm **Bắt đầu ghép Video ngay** và **Tải video về máy** để gửi Zalo cho cả nhà.
+4. Sang năm đúng ngày đó, màn **Hôm nay** tự hiện thẻ **Kỷ niệm ngày này năm trước** để cả nhà cùng xem lại.
+
+**b. Văn khấn chuẩn & Đọc to, Phân công việc chuẩn bị:**
+- Khi mở chi tiết một dịp cúng, giỗ, lễ (từ màn Hôm nay hoặc Lịch tháng), bấm **Xem bài văn khấn** để mở bài khấn đúng theo dịp đó, và bấm **Đọc to** để nghe giọng tiếng Việt chuẩn.
+- Trong **Danh sách việc cần chuẩn bị**, chọn được người phụ trách (**Cả nhà / Ba / Mẹ / Kent / Chip**) ngay lúc thêm việc hoặc đổi lại ngay trên từng dòng việc.
 
 ---
 
