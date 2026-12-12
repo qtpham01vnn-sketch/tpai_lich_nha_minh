@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Save, Copy, Check, LogOut, AlertTriangle, LockOpen } from 'lucide-react';
+import { Save, Copy, Check, LogOut, AlertTriangle, LockOpen, Send } from 'lucide-react';
 
 export function FamilySettingsTab({ reloadSession }: { reloadSession: () => void }) {
   const [settings, setSettings] = useState<any>(null);
@@ -12,7 +12,10 @@ export function FamilySettingsTab({ reloadSession }: { reloadSession: () => void
   const [securityAlert, setSecurityAlert] = useState<any>(null);
   const [newCode, setNewCode] = useState('');
   const [savedMsg, setSavedMsg] = useState('');
+  const [savedOk, setSavedOk] = useState(true);
   const [copiedIcs, setCopiedIcs] = useState(false);
+  const [testingSend, setTestingSend] = useState(false);
+  const [testResults, setTestResults] = useState<Array<{ channel: string; ok: boolean; detail: string }> | null>(null);
 
   async function load() {
     const res = await fetch('/api/cai-dat', { cache: 'no-store' });
@@ -46,11 +49,31 @@ export function FamilySettingsTab({ reloadSession }: { reloadSession: () => void
     const data = await res.json();
     if (res.ok) {
       setNewCode('');
+      setSavedOk(true);
       setSavedMsg('Đã lưu cài đặt gia đình.');
       reloadSession();
       load();
     } else {
+      setSavedOk(false);
       setSavedMsg(data.error || 'Chưa lưu được.');
+    }
+  }
+
+  async function handleTestSend() {
+    setTestingSend(true);
+    setTestResults(null);
+    try {
+      const res = await fetch('/api/cai-dat/test-nhac', { method: 'POST' });
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.results)) {
+        setTestResults(data.results);
+      } else {
+        setTestResults([{ channel: 'Hệ thống', ok: false, detail: data.error || 'Lỗi gửi thử' }]);
+      }
+    } catch {
+      setTestResults([{ channel: 'Hệ thống', ok: false, detail: 'Không kết nối được máy chủ' }]);
+    } finally {
+      setTestingSend(false);
     }
   }
 
@@ -259,19 +282,55 @@ export function FamilySettingsTab({ reloadSession }: { reloadSession: () => void
             inputMode="numeric"
             maxLength={6}
             placeholder="Nhập mã 6 số mới (để trống nếu giữ nguyên)"
+            autoComplete="new-password"
+            name="family_code_reset"
             value={newCode}
             onChange={(e) => setNewCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
             className="min-h-[48px] w-full rounded-xl border border-[#E6D5BE] bg-[#FFF8EC] px-3 text-lg"
           />
         </section>
 
-        <button
-          type="submit"
-          className="touch-btn w-full min-h-[56px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#9B1C1C] px-6 py-3 text-xl font-bold text-[#FFF8EC]"
-        >
-          <Save className="h-6 w-6" />
-          <span>Lưu cài đặt</span>
-        </button>
+        {savedMsg && (
+          <div
+            role="status"
+            className={`rounded-2xl border px-4 py-3 text-lg font-semibold ${
+              savedOk
+                ? 'border-[#166534] bg-[#DCFCE7] text-[#166534]'
+                : 'border-[#9B1C1C] bg-[#FEE2E2] text-[#9B1C1C]'
+            }`}
+          >
+            {savedMsg}
+          </div>
+        )}
+
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <button
+            type="submit"
+            className="touch-btn flex-1 min-h-[56px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#9B1C1C] px-6 py-3 text-xl font-bold text-[#FFF8EC]"
+          >
+            <Save className="h-6 w-6" />
+            <span>Lưu cài đặt</span>
+          </button>
+          <button
+            type="button"
+            disabled={testingSend}
+            onClick={handleTestSend}
+            className="touch-btn min-h-[56px] inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-[#166534] bg-[#DCFCE7] px-5 py-3 text-lg font-bold text-[#166534] disabled:opacity-50"
+          >
+            <Send className="h-5 w-5" />
+            <span>{testingSend ? 'Đang gửi thử...' : 'Gửi thử Zalo / Telegram'}</span>
+          </button>
+        </div>
+
+        {testResults && (
+          <div className="space-y-1.5 rounded-2xl border border-[#E6D5BE] bg-[#FFFDF8] p-4 text-base">
+            {testResults.map((r, i) => (
+              <p key={i} className={r.ok ? 'font-semibold text-[#166534]' : 'font-semibold text-[#9B1C1C]'}>
+                {r.ok ? '✓' : '✕'} {r.channel}: {r.detail}
+              </p>
+            ))}
+          </div>
+        )}
       </form>
 
       <section className="space-y-3 rounded-3xl border border-[#E6D5BE] bg-[#FFFDF8] p-5">

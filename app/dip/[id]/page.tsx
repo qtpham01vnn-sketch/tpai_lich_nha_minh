@@ -12,8 +12,12 @@ import {
   Plus,
   CheckCheck,
   RotateCcw,
+  BookOpen,
+  Volume2,
+  Square,
 } from 'lucide-react';
 import { AuthGuard } from '@/components/AuthGuard';
+import { buildVanKhan } from '@/lib/van-khan';
 
 interface OccDetail {
   id: string;
@@ -35,13 +39,23 @@ interface ChecklistItem {
   note: string | null;
   done: boolean;
   done_by_name: string | null;
+  assignee_name?: string | null;
+}
+
+interface MemberItem {
+  id: string;
+  display_name: string;
 }
 
 function DipDetailInner({ isBig }: { isBig: boolean }) {
   const params = useParams<{ id: string }>();
   const [occ, setOcc] = useState<OccDetail | null>(null);
   const [items, setItems] = useState<ChecklistItem[]>([]);
+  const [members, setMembers] = useState<MemberItem[]>([]);
+  const [assigneeId, setAssigneeId] = useState('');
   const [newTask, setNewTask] = useState('');
+  const [showPrayer, setShowPrayer] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const [error, setError] = useState('');
 
   async function load() {
@@ -52,11 +66,17 @@ function DipDetailInner({ isBig }: { isBig: boolean }) {
     }
     const data = await res.json();
     setOcc(data.occurrence);
-    setItems(data.checklist);
+    setItems(data.checklist || []);
+    setMembers(data.members || []);
   }
 
   useEffect(() => {
     if (params.id) load();
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
   }, [params.id]);
 
   async function toggleItem(item: ChecklistItem) {
@@ -79,13 +99,34 @@ function DipDetailInner({ isBig }: { isBig: boolean }) {
     const res = await fetch(`/api/occurrences/${params.id}/checklist`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: newTask.trim() }),
+      body: JSON.stringify({
+        text: newTask.trim(),
+        assignee_member_id: assigneeId || undefined,
+      }),
     });
     const data = await res.json();
     if (res.ok && data.item) {
       setItems([...items, data.item]);
       setNewTask('');
+      setAssigneeId('');
     }
+  }
+
+  function toggleSpeakPrayer(bodyText: string) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(bodyText);
+    utter.lang = 'vi-VN';
+    utter.rate = 0.92;
+    utter.onend = () => setSpeaking(false);
+    utter.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(utter);
   }
 
   async function toggleOccStatus() {
@@ -160,28 +201,69 @@ function DipDetailInner({ isBig }: { isBig: boolean }) {
 
         {(() => {
           const isRitual = ['gio', 'moc_tang', 'cung_thang', 'le'].includes(occ.kind);
+          const prayer = isRitual
+            ? buildVanKhan({
+                kind: occ.kind,
+                title: occ.title,
+                lunarLabel: occ.lunar_label,
+                solarDate: occ.solar_date,
+                personName: occ.person_name,
+                location: occ.location || occ.burial_place,
+              })
+            : null;
           return (
-            <button
-              type="button"
-              onClick={toggleOccStatus}
-              className={`touch-btn mt-5 w-full min-h-[56px] inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xl font-bold transition ${
-                occ.status === 'xong'
-                  ? 'border-2 border-[#166534] bg-[#DCFCE7] text-[#166534]'
-                  : 'bg-[#166534] text-[#FFF8EC] hover:bg-[#14532D]'
-              }`}
-            >
-              {occ.status === 'xong' ? (
-                <>
-                  <RotateCcw className="h-6 w-6" />
-                  <span>{isRitual ? 'Đã cúng xong (bấm để mở lại)' : 'Đã xong (bấm để mở lại)'}</span>
-                </>
-              ) : (
-                <>
-                  <CheckCheck className="h-6 w-6" />
-                  <span>{isRitual ? 'Đánh dấu đã cúng xong' : 'Đánh dấu đã xong'}</span>
-                </>
+            <>
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={toggleOccStatus}
+                  className={`touch-btn flex-1 min-h-[56px] inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xl font-bold transition ${
+                    occ.status === 'xong'
+                      ? 'border-2 border-[#166534] bg-[#DCFCE7] text-[#166534]'
+                      : 'bg-[#166534] text-[#FFF8EC] hover:bg-[#14532D]'
+                  }`}
+                >
+                  {occ.status === 'xong' ? (
+                    <>
+                      <RotateCcw className="h-6 w-6" />
+                      <span>{isRitual ? 'Đã cúng xong (bấm để mở lại)' : 'Đã xong (bấm để mở lại)'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCheck className="h-6 w-6" />
+                      <span>{isRitual ? 'Đánh dấu đã cúng xong' : 'Đánh dấu đã xong'}</span>
+                    </>
+                  )}
+                </button>
+                {prayer && (
+                  <button
+                    type="button"
+                    onClick={() => setShowPrayer((v) => !v)}
+                    className="touch-btn min-h-[56px] inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-[#9B1C1C] bg-[#FFF8EC] px-5 py-3 text-lg font-bold text-[#9B1C1C]"
+                  >
+                    <BookOpen className="h-5 w-5" />
+                    <span>{showPrayer ? 'Ẩn văn khấn' : 'Xem bài văn khấn'}</span>
+                  </button>
+                )}
+              </div>
+
+              {prayer && showPrayer && (
+                <div className="mt-4 rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] p-4">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-xl font-bold text-[#9B1C1C]">{prayer.heading}</h3>
+                    <button
+                      type="button"
+                      onClick={() => toggleSpeakPrayer(prayer.body)}
+                      className="touch-btn inline-flex items-center gap-1.5 rounded-xl bg-[#9B1C1C] px-4 py-2 text-base font-bold text-[#FFF8EC]"
+                    >
+                      {speaking ? <Square className="h-4 w-4" /> : <Volume2 className="h-5 w-5" />}
+                      <span>{speaking ? 'Dừng đọc' : 'Đọc to'}</span>
+                    </button>
+                  </div>
+                  <p className="whitespace-pre-line text-lg leading-relaxed text-[#3B2A1A]">{prayer.body}</p>
+                </div>
               )}
-            </button>
+            </>
           );
         })()}
       </section>
@@ -189,7 +271,7 @@ function DipDetailInner({ isBig }: { isBig: boolean }) {
       <section className="rounded-3xl border border-[#E6D5BE] bg-[#FFFDF8] p-5 shadow-sm">
         <h2 className="text-2xl font-bold text-[#3B2A1A] mb-3">Danh sách việc cần chuẩn bị</h2>
 
-        <form onSubmit={addItem} className="mb-4 flex gap-2 min-w-0">
+        <form onSubmit={addItem} className="mb-4 flex flex-col gap-2 sm:flex-row min-w-0">
           <input
             type="text"
             value={newTask}
@@ -198,14 +280,31 @@ function DipDetailInner({ isBig }: { isBig: boolean }) {
             aria-label="Thêm việc mới"
             className="min-h-[50px] min-w-0 flex-1 rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] px-3.5 py-2 text-lg focus:border-[#9B1C1C] focus:outline-none"
           />
-          <button
-            type="submit"
-            disabled={!newTask.trim()}
-            className="touch-btn shrink-0 inline-flex items-center gap-1.5 rounded-2xl bg-[#9B1C1C] px-4 py-2 text-lg font-bold text-[#FFF8EC] disabled:opacity-50"
-          >
-            <Plus className="h-5 w-5" />
-            <span>Thêm</span>
-          </button>
+          <div className="flex gap-2">
+            {members.length > 0 && (
+              <select
+                value={assigneeId}
+                onChange={(e) => setAssigneeId(e.target.value)}
+                aria-label="Phân công cho"
+                className="min-h-[50px] rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] px-3 py-2 text-base font-medium text-[#3B2A1A]"
+              >
+                <option value="">Cả nhà</option>
+                {members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.display_name}
+                  </option>
+                ))}
+              </select>
+            )}
+            <button
+              type="submit"
+              disabled={!newTask.trim()}
+              className="touch-btn shrink-0 inline-flex items-center gap-1.5 rounded-2xl bg-[#9B1C1C] px-4 py-2 text-lg font-bold text-[#FFF8EC] disabled:opacity-50"
+            >
+              <Plus className="h-5 w-5" />
+              <span>Thêm</span>
+            </button>
+          </div>
         </form>
 
         {items.length === 0 ? (
@@ -230,6 +329,18 @@ function DipDetailInner({ isBig }: { isBig: boolean }) {
                   <p className={`text-xl font-medium ${item.done ? 'line-through text-[#6B5340]' : 'text-[#3B2A1A]'}`}>
                     {item.text}
                   </p>
+                  <div className="mt-0.5 flex flex-wrap gap-2 text-sm text-[#6B5340]">
+                    {item.assignee_name && (
+                      <span className="rounded-full bg-[#F7ECDA] px-2.5 py-0.5 font-semibold text-[#9B1C1C]">
+                        Phụ trách: {item.assignee_name}
+                      </span>
+                    )}
+                    {item.done && item.done_by_name && (
+                      <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 font-semibold text-[#166534]">
+                        {item.done_by_name} đã xong
+                      </span>
+                    )}
+                  </div>
                   {item.note && <p className="text-base text-[#6B5340]">Ghi chú: {item.note}</p>}
                 </div>
               </button>

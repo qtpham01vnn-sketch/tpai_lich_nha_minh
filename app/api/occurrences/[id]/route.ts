@@ -42,17 +42,27 @@ export async function GET(
     jdFromDate(todayParsed.day, todayParsed.month, todayParsed.year);
 
   const itemsRes = await query(
-    `SELECT ci.id, ci.text, ci.note, ci.done, ci.done_at, ci.sort, m.display_name AS done_by_name
+    `SELECT ci.id, ci.text, ci.note, ci.done, ci.done_at, ci.sort,
+            ci.assignee_member_id,
+            m.display_name AS done_by_name,
+            am.display_name AS assignee_name
      FROM lich_nha.checklist_items ci
      LEFT JOIN lich_nha.members m ON m.id = ci.done_by
+     LEFT JOIN lich_nha.members am ON am.id = ci.assignee_member_id
      WHERE ci.occurrence_id = $1
      ORDER BY ci.done ASC, ci.sort ASC, ci.id ASC`,
     [id]
   );
 
+  const membersRes = await query(
+    `SELECT id, display_name FROM lich_nha.members WHERE family_id = $1 ORDER BY created_at ASC`,
+    [session.family.id]
+  );
+
   return NextResponse.json({
     occurrence: { ...occ, title: displayTitle, days_left: daysLeft },
     checklist: itemsRes.rows,
+    members: membersRes.rows,
   });
 }
 
