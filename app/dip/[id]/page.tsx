@@ -158,27 +158,32 @@ function DipDetailInner({ isBig }: { isBig: boolean }) {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={toggleOccStatus}
-          className={`touch-btn mt-5 w-full min-h-[56px] inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xl font-bold transition ${
-            occ.status === 'xong'
-              ? 'border-2 border-[#166534] bg-[#DCFCE7] text-[#166534]'
-              : 'bg-[#166534] text-[#FFF8EC] hover:bg-[#14532D]'
-          }`}
-        >
-          {occ.status === 'xong' ? (
-            <>
-              <RotateCcw className="h-6 w-6" />
-              <span>Đã cúng xong (bấm để mở lại)</span>
-            </>
-          ) : (
-            <>
-              <CheckCheck className="h-6 w-6" />
-              <span>Đã cúng xong</span>
-            </>
-          )}
-        </button>
+        {(() => {
+          const isRitual = ['gio', 'moc_tang', 'cung_thang', 'le'].includes(occ.kind);
+          return (
+            <button
+              type="button"
+              onClick={toggleOccStatus}
+              className={`touch-btn mt-5 w-full min-h-[56px] inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xl font-bold transition ${
+                occ.status === 'xong'
+                  ? 'border-2 border-[#166534] bg-[#DCFCE7] text-[#166534]'
+                  : 'bg-[#166534] text-[#FFF8EC] hover:bg-[#14532D]'
+              }`}
+            >
+              {occ.status === 'xong' ? (
+                <>
+                  <RotateCcw className="h-6 w-6" />
+                  <span>{isRitual ? 'Đã cúng xong (bấm để mở lại)' : 'Đã xong (bấm để mở lại)'}</span>
+                </>
+              ) : (
+                <>
+                  <CheckCheck className="h-6 w-6" />
+                  <span>{isRitual ? 'Đánh dấu đã cúng xong' : 'Đánh dấu đã xong'}</span>
+                </>
+              )}
+            </button>
+          );
+        })()}
       </section>
 
       <section className="rounded-3xl border border-[#E6D5BE] bg-[#FFFDF8] p-5 shadow-sm">

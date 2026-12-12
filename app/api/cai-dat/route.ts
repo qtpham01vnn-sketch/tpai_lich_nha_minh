@@ -33,6 +33,7 @@ export async function GET() {
      FROM lich_nha.reminder_log rl
      JOIN lich_nha.occurrences o ON o.id = rl.occurrence_id
      WHERE o.family_id = $1
+       AND rl.channel = 'zalo'
        AND rl.sent_at >= date_trunc('month', now())`,
     [session.family.id]
   );

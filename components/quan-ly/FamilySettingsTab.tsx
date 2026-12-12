@@ -148,10 +148,10 @@ export function FamilySettingsTab({ reloadSession }: { reloadSession: () => void
         </section>
 
         <section className="space-y-4 rounded-3xl border border-[#E6D5BE] bg-[#FFFDF8] p-5">
-          <h2 className="text-xl font-bold text-[#3B2A1A]">Nhắc qua Zalo (Pu) và Thành viên</h2>
+          <h2 className="text-xl font-bold text-[#3B2A1A]">Nhắc qua Zalo (Pu), Telegram (TPAI OS) và Thành viên</h2>
           <div className="rounded-2xl bg-[#F7ECDA] px-4 py-3 text-base">
             <p className="font-semibold">
-              Số tin nhắc đã gửi tháng này: {monthlySent} / 300 (gói Basic Pu dùng chung 3.000 tin/tháng)
+              Số tin Zalo đã gửi tháng này: {monthlySent} / 300 (gói Basic Pu dùng chung 3.000 tin/tháng)
             </p>
             {monthlySent >= 300 && (
               <p className="mt-1 flex items-center gap-1 font-bold text-[#9B1C1C]">
@@ -161,16 +161,33 @@ export function FamilySettingsTab({ reloadSession }: { reloadSession: () => void
             )}
           </div>
 
-          <div>
-            <label className="block text-base font-semibold mb-1">Mã nhóm Zalo gia đình (zalo_chat_id)</label>
-            <input
-              type="text"
-              placeholder="Ví dụ: chat_id nhóm từ Pu"
-              value={settings.zalo_chat_id || ''}
-              onChange={(e) => setSettings({ ...settings, zalo_chat_id: e.target.value })}
-              className="min-h-[48px] w-full rounded-xl border border-[#E6D5BE] bg-[#FFF8EC] px-3 text-lg"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-base font-semibold mb-1">Mã nhóm Zalo gia đình (zalo_chat_id)</label>
+              <input
+                type="text"
+                placeholder="Ví dụ: chat_id nhóm từ Pu"
+                value={settings.zalo_chat_id || ''}
+                onChange={(e) => setSettings({ ...settings, zalo_chat_id: e.target.value })}
+                className="min-h-[48px] w-full rounded-xl border border-[#E6D5BE] bg-[#FFF8EC] px-3 text-lg"
+              />
+            </div>
+            <div>
+              <label className="block text-base font-semibold mb-1">Mã nhóm Telegram TPAI OS (telegram_chat_id)</label>
+              <input
+                type="text"
+                placeholder="Ví dụ: -1001234567890"
+                value={settings.telegram_chat_id || ''}
+                onChange={(e) => setSettings({ ...settings, telegram_chat_id: e.target.value })}
+                className="min-h-[48px] w-full rounded-xl border border-[#E6D5BE] bg-[#FFF8EC] px-3 text-lg"
+              />
+            </div>
           </div>
+          <p className="text-sm text-[#6B5340]">
+            Mẹo Telegram: thêm bot TPAI OS vào nhóm gia đình, nhắn 1 câu bất kỳ rồi mở{' '}
+            <code className="rounded bg-[#F7ECDA] px-1">api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code> để lấy số{' '}
+            <code className="rounded bg-[#F7ECDA] px-1">chat.id</code> (nhớ gắn <code className="rounded bg-[#F7ECDA] px-1">TELEGRAM_BOT_TOKEN</code> trên Vercel).
+          </p>
 
           <div className="space-y-3 pt-2">
             <p className="text-base font-semibold">Thành viên trong nhà</p>
@@ -204,17 +221,32 @@ export function FamilySettingsTab({ reloadSession }: { reloadSession: () => void
                     </label>
                   </div>
                 </div>
-                <input
-                  type="text"
-                  placeholder="zalo_chat_id riêng (để nhận nhắc người quen)"
-                  value={m.zalo_chat_id || ''}
-                  onChange={(e) => {
-                    const copy = [...members];
-                    copy[idx] = { ...m, zalo_chat_id: e.target.value };
-                    setMembers(copy);
-                  }}
-                  className="min-h-[44px] w-full rounded-xl border border-[#E6D5BE] bg-white px-3 text-base"
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    placeholder="zalo_chat_id riêng (nhắc người quen)"
+                    value={m.zalo_chat_id || ''}
+                    onChange={(e) => {
+                      const copy = [...members];
+                      copy[idx] = { ...m, zalo_chat_id: e.target.value };
+                      setMembers(copy);
+                    }}
+                    className="min-h-[44px] w-full rounded-xl border border-[#E6D5BE] bg-white px-3 text-base"
+                  />
+                  <input
+                    type="text"
+                    placeholder="telegram_chat_id riêng (bot TPAI OS)"
+                    value={settings.member_telegram_chat_ids?.[m.id] || ''}
+                    onChange={(e) => {
+                      const nextMap = {
+                        ...(settings.member_telegram_chat_ids || {}),
+                        [m.id]: e.target.value,
+                      };
+                      setSettings({ ...settings, member_telegram_chat_ids: nextMap });
+                    }}
+                    className="min-h-[44px] w-full rounded-xl border border-[#E6D5BE] bg-white px-3 text-base"
+                  />
+                </div>
               </div>
             ))}
           </div>
@@ -267,7 +299,7 @@ export function FamilySettingsTab({ reloadSession }: { reloadSession: () => void
       </section>
 
       <section className="space-y-3 rounded-3xl border border-[#E6D5BE] bg-[#FFFDF8] p-5">
-        <h2 className="text-xl font-bold text-[#3B2A1A]">Nhật ký nhắc Zalo gần đây</h2>
+        <h2 className="text-xl font-bold text-[#3B2A1A]">Nhật ký nhắc Zalo / Telegram gần đây</h2>
         {logs.length === 0 ? (
           <p className="text-base text-[#6B5340]">Chưa có lượt gửi nào được ghi nhận.</p>
         ) : (
@@ -275,7 +307,9 @@ export function FamilySettingsTab({ reloadSession }: { reloadSession: () => void
             {logs.map((l) => (
               <div key={l.id} className="rounded-xl border border-[#E6D5BE] bg-[#FFF8EC] px-3 py-2 text-sm">
                 <div className="flex justify-between font-semibold">
-                  <span>{l.title} ({l.solar_date})</span>
+                  <span>
+                    [{l.channel === 'webpush' ? 'Telegram' : 'Zalo'}] {l.title} ({l.solar_date})
+                  </span>
                   <span className={l.ok ? 'text-[#166534]' : 'text-[#9B1C1C]'}>{l.ok ? 'Đã gửi' : 'Lỗi'}</span>
                 </div>
                 {l.error && <p className="text-[#9B1C1C] mt-0.5">{l.error}</p>}

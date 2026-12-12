@@ -4,6 +4,7 @@ import { generateOccurrences, todayVnIso, addMonthsIso } from '@/lib/occurrences
 import { parseIsoDate, pickDailyGreeting, tenDipHienThi, filterMonthlyOverlappingLe } from '@/lib/lich-logic.mjs';
 import { jdFromDate, solarToLunar, canChiYear } from '@/lib/amlich.mjs';
 import { sendZaloMessage } from '@/lib/zalo.mjs';
+import { sendTelegramMessage } from '@/lib/telegram.mjs';
 
 const WEEKDAYS_VI = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
@@ -39,12 +40,12 @@ export async function GET(req: NextRequest) {
     // Giữ đủ 24 tháng tới mỗi ngày
     await generateOccurrences(fam.id, todayStr, addMonthsIso(todayStr, 24)).catch(() => {});
 
-    // Đếm số tin đã gửi trong tháng này
+    // Đếm số tin Zalo đã gửi trong tháng này
     const countRes = await query(
       `SELECT count(*)::int AS cnt
        FROM lich_nha.reminder_log rl
        JOIN lich_nha.occurrences o ON o.id = rl.occurrence_id
-       WHERE o.family_id = $1 AND rl.ok = true AND rl.sent_at >= date_trunc('month', now())`,
+       WHERE o.family_id = $1 AND rl.channel = 'zalo' AND rl.ok = true AND rl.sent_at >= date_trunc('month', now())`,
       [fam.id]
     );
     const monthlySent = countRes.rows[0]?.cnt ?? 0;
@@ -93,19 +94,24 @@ export async function GET(req: NextRequest) {
 
       if (!offsets.includes(offsetDays)) continue;
 
-      // Kiểm đã gửi chưa
-      const logged = await query(
-        `SELECT 1 FROM lich_nha.reminder_log
-         WHERE occurrence_id = $1 AND offset_days = $2 AND channel = 'zalo'`,
+      // Kiểm đã gửi Zalo / Telegram chưa
+      const loggedRes = await query(
+        `SELECT channel FROM lich_nha.reminder_log
+         WHERE occurrence_id = $1 AND offset_days = $2 AND channel IN ('zalo','webpush')`,
         [occ.occ_id, offsetDays]
       );
-      if (logged.rows.length > 0) continue;
+      const loggedChannels = new Set(loggedRes.rows.map((r: any) => r.channel));
+      const tgGroupConfigured = Boolean(settings.telegram_chat_id || process.env.TELEGRAM_FAMILY_CHAT_ID);
+      const tgMemberConfigured = Boolean(occ.owner_member_id && settings.member_telegram_chat_ids?.[occ.owner_member_id]);
+      const needZalo = !loggedChannels.has('zalo');
+      const needTg = (occ.visibility === 'ca_nha' ? tgGroupConfigured : tgMemberConfigured) && !loggedChannels.has('webpush');
+      if (!needZalo && !needTg) continue;
 
       if (occ.visibility === 'ca_nha') {
-        groupItems.push({ ...occWithTitle, offsetDays });
+        groupItems.push({ ...occWithTitle, offsetDays, needZalo, needTg });
       } else if (occ.owner_member_id) {
         const arr = privateByOwner.get(occ.owner_member_id) || [];
-        arr.push({ ...occWithTitle, offsetDays });
+        arr.push({ ...occWithTitle, offsetDays, needZalo, needTg });
         privateByOwner.set(occ.owner_member_id, arr);
       }
     }
@@ -155,18 +161,39 @@ export async function GET(req: NextRequest) {
       groupPreview = messageText;
 
       const groupChatId = settings.zalo_chat_id || process.env.ZALO_FAMILY_CHAT_ID;
-      const sendRes = await sendZaloMessage(process.env.ZALO_BOT_TOKEN, groupChatId, messageText, {
-        dryRun,
-      });
+      const zaloItems = groupItems.filter((i) => i.needZalo);
+      if (zaloItems.length > 0) {
+        const sendRes = await sendZaloMessage(process.env.ZALO_BOT_TOKEN, groupChatId, messageText, {
+          dryRun,
+        });
 
-      if (!dryRun) {
-        for (const item of groupItems) {
-          await query(
-            `INSERT INTO lich_nha.reminder_log (occurrence_id, offset_days, channel, ok, error)
-             VALUES ($1, $2, 'zalo', $3, $4)
-             ON CONFLICT (occurrence_id, offset_days, channel) DO NOTHING`,
-            [item.occ_id, item.offsetDays, sendRes.ok, sendRes.ok ? null : sendRes.error]
-          );
+        if (!dryRun) {
+          for (const item of zaloItems) {
+            await query(
+              `INSERT INTO lich_nha.reminder_log (occurrence_id, offset_days, channel, ok, error)
+               VALUES ($1, $2, 'zalo', $3, $4)
+               ON CONFLICT (occurrence_id, offset_days, channel) DO NOTHING`,
+              [item.occ_id, item.offsetDays, sendRes.ok, sendRes.ok ? null : sendRes.error]
+            );
+          }
+        }
+      }
+
+      const tgGroupChatId = settings.telegram_chat_id || process.env.TELEGRAM_FAMILY_CHAT_ID;
+      const tgItems = groupItems.filter((i) => i.needTg);
+      if (tgGroupChatId && tgItems.length > 0) {
+        const tgRes = await sendTelegramMessage(process.env.TELEGRAM_BOT_TOKEN, tgGroupChatId, messageText, {
+          dryRun,
+        });
+        if (!dryRun) {
+          for (const item of tgItems) {
+            await query(
+              `INSERT INTO lich_nha.reminder_log (occurrence_id, offset_days, channel, ok, error)
+               VALUES ($1, $2, 'webpush', $3, $4)
+               ON CONFLICT (occurrence_id, offset_days, channel) DO NOTHING`,
+              [item.occ_id, item.offsetDays, tgRes.ok, tgRes.ok ? null : tgRes.error]
+            );
+          }
         }
       }
     }
@@ -189,9 +216,30 @@ export async function GET(req: NextRequest) {
       const text = lines.join('\n');
       privatePreviews.push({ owner: member?.display_name, text });
 
+      const tgPrivateChatId = settings.member_telegram_chat_ids?.[ownerId];
+      const tgPrivateItems = items.filter((i) => i.needTg);
+      if (tgPrivateChatId && tgPrivateItems.length > 0) {
+        const tgRes = await sendTelegramMessage(process.env.TELEGRAM_BOT_TOKEN, tgPrivateChatId, text, {
+          dryRun,
+        });
+        if (!dryRun) {
+          for (const item of tgPrivateItems) {
+            await query(
+              `INSERT INTO lich_nha.reminder_log (occurrence_id, offset_days, channel, ok, error)
+               VALUES ($1, $2, 'webpush', $3, $4)
+               ON CONFLICT (occurrence_id, offset_days, channel) DO NOTHING`,
+              [item.occ_id, item.offsetDays, tgRes.ok, tgRes.ok ? null : tgRes.error]
+            );
+          }
+        }
+      }
+
+      const zaloPrivateItems = items.filter((i) => i.needZalo);
+      if (zaloPrivateItems.length === 0) continue;
+
       if (!chatId) {
         if (!dryRun) {
-          for (const item of items) {
+          for (const item of zaloPrivateItems) {
             await query(
               `INSERT INTO lich_nha.reminder_log (occurrence_id, offset_days, channel, ok, error)
                VALUES ($1, $2, 'zalo', false, 'Thành viên chưa có zalo_chat_id')
@@ -205,7 +253,7 @@ export async function GET(req: NextRequest) {
 
       const sendRes = await sendZaloMessage(process.env.ZALO_BOT_TOKEN, chatId, text, { dryRun });
       if (!dryRun) {
-        for (const item of items) {
+        for (const item of zaloPrivateItems) {
           await query(
             `INSERT INTO lich_nha.reminder_log (occurrence_id, offset_days, channel, ok, error)
              VALUES ($1, $2, 'zalo', $3, $4)
