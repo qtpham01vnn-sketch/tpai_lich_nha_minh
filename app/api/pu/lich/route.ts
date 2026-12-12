@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
   const zaloUserId = (sp.get('zalo_user_id') || '').trim();
   const groupId = (sp.get('group_id') || '').trim();
   const rawDays = Number(sp.get('days') || 30);
-  const days = Number.isFinite(rawDays) ? Math.min(Math.max(Math.trunc(rawDays), 1), 90) : 30;
+  const days = Number.isFinite(rawDays) ? Math.min(Math.max(Math.trunc(rawDays), 1), 365) : 30;
 
   let family: { id: string; name: string; settings: Record<string, any> } | null = null;
   let member: { id: string; display_name: string } | null = null;
@@ -101,7 +101,7 @@ export async function GET(req: NextRequest) {
   const todayParsed = parseIsoDate(todayStr)!;
   const todayJd = jdFromDate(todayParsed.day, todayParsed.month, todayParsed.year);
 
-  await generateOccurrences(family.id, startStr, addDaysIso(todayStr, 95)).catch(() => {});
+  await generateOccurrences(family.id, startStr, addDaysIso(todayStr, Math.max(days + 5, 95))).catch(() => {});
 
   // Phân quyền chặt:
   // - Trong nhóm: CHỈ lấy sự kiện chung (ca_nha).
