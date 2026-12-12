@@ -14,6 +14,36 @@ import {
   Pencil,
   Trash2,
 } from 'lucide-react';
+import { solarToLunar, lunarToSolar } from '@/lib/amlich.mjs';
+
+function formatBirthConversion(
+  cal: 'duong' | 'am' | null,
+  day: number | null | undefined,
+  month: number | null | undefined,
+  year: number | null | undefined
+): string | null {
+  if (!day || !month || day < 1 || day > 31 || month < 1 || month > 12) return null;
+  const currentYear = new Date().getFullYear();
+  const hasValidYear = Boolean(year && year >= 1900 && year <= 2100);
+  const targetYear = hasValidYear ? Number(year) : currentYear;
+  try {
+    if (cal === 'am') {
+      const s = lunarToSolar(day, month, targetYear, false);
+      if (!s) return null;
+      return hasValidYear
+        ? `Dương lịch ngày sinh: ${s.day}/${s.month}/${s.year}`
+        : `Dương lịch năm ${targetYear}: ${s.day}/${s.month}`;
+    }
+    const l = solarToLunar(day, month, targetYear);
+    if (!l) return null;
+    const leapTxt = l.leap ? ' nhuận' : '';
+    return hasValidYear
+      ? `Âm lịch ngày sinh: ${l.day}/${l.month}${leapTxt}/${l.year}`
+      : `Âm lịch năm ${targetYear}: ${l.day}/${l.month}${leapTxt}`;
+  } catch {
+    return null;
+  }
+}
 
 interface Tag {
   id: string;
@@ -279,6 +309,20 @@ export function MyContactsTab() {
             </div>
           </div>
 
+          {(() => {
+            const conv = formatBirthConversion(
+              birthCal,
+              birthDay ? Number(birthDay) : null,
+              birthMonth ? Number(birthMonth) : null,
+              birthYear ? Number(birthYear) : null
+            );
+            return conv ? (
+              <div className="rounded-xl border border-[#E6D5BE] bg-[#FFF8EC] px-3.5 py-2 text-base font-semibold text-[#9B1C1C]">
+                {conv}
+              </div>
+            ) : null;
+          })()}
+
           <div>
             <label className="block text-base font-semibold mb-1">Nhãn</label>
             <div className="flex flex-wrap gap-2 mb-2">
@@ -489,11 +533,24 @@ export function MyContactsTab() {
                       </span>
                     </div>
                     {c.birth_day && c.birth_month && (
-                      <p className="mt-1 text-base text-[#3B2A1A]">
-                        Sinh nhật: {c.birth_day}/{c.birth_month}
-                        {c.birth_year ? `/${c.birth_year} (${age} tuổi)` : ''} (
-                        {c.birth_calendar === 'am' ? 'Âm lịch' : 'Dương lịch'})
-                      </p>
+                      <>
+                        <p className="mt-1 text-base text-[#3B2A1A]">
+                          Sinh nhật: {c.birth_day}/{c.birth_month}
+                          {c.birth_year ? `/${c.birth_year} (${age} tuổi)` : ''} (
+                          {c.birth_calendar === 'am' ? 'Âm lịch' : 'Dương lịch'})
+                        </p>
+                        {(() => {
+                          const conv = formatBirthConversion(
+                            c.birth_calendar,
+                            c.birth_day,
+                            c.birth_month,
+                            c.birth_year
+                          );
+                          return conv ? (
+                            <p className="text-sm font-medium text-[#9B1C1C]">{conv}</p>
+                          ) : null;
+                        })()}
+                      </>
                     )}
                     {c.notes && <p className="mt-1 text-base text-[#6B5340]">Ghi chú: {c.notes}</p>}
                   </div>
