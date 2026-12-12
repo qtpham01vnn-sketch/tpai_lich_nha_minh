@@ -48,6 +48,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     contacts: contactsRes.rows,
     tags: tagsRes.rows,
+    current_member_id: session.member.id,
   });
 }
 

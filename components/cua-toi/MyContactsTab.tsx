@@ -11,6 +11,8 @@ import {
   Lock,
   Users,
   Plus,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 
 interface Tag {
@@ -21,6 +23,7 @@ interface Tag {
 
 interface Contact {
   id: string;
+  owner_member_id?: string;
   display_name: string;
   visibility: 'rieng' | 'ca_nha';
   birth_calendar: 'am' | 'duong' | null;
@@ -53,9 +56,12 @@ const WISH_TEMPLATES: Record<string, string[]> = {
 export function MyContactsTab() {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
+  const [currentMemberId, setCurrentMemberId] = useState<string>('');
   const [selectedTag, setSelectedTag] = useState<string>('');
   const [search, setSearch] = useState('');
   const [showAdd, setShowAdd] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const [displayName, setDisplayName] = useState('');
   const [birthCal, setBirthCal] = useState<'duong' | 'am'>('duong');
@@ -79,6 +85,7 @@ export function MyContactsTab() {
     const data = await res.json();
     setContacts(data.contacts || []);
     setTags(data.tags || []);
+    if (data.current_member_id) setCurrentMemberId(data.current_member_id);
   }
 
   useEffect(() => {
@@ -100,13 +107,41 @@ export function MyContactsTab() {
     }
   }
 
-  async function handleCreateContact(e: React.FormEvent) {
+  function resetForm() {
+    setShowAdd(false);
+    setEditingId(null);
+    setDisplayName('');
+    setBirthCal('duong');
+    setBirthDay('');
+    setBirthMonth('');
+    setBirthYear('');
+    setVisibility('rieng');
+    setNotes('');
+    setChosenTagIds([]);
+  }
+
+  function startEdit(c: Contact) {
+    setEditingId(c.id);
+    setDisplayName(c.display_name || '');
+    setBirthCal(c.birth_calendar || 'duong');
+    setBirthDay(c.birth_day ? String(c.birth_day) : '');
+    setBirthMonth(c.birth_month ? String(c.birth_month) : '');
+    setBirthYear(c.birth_year ? String(c.birth_year) : '');
+    setVisibility(c.visibility || 'rieng');
+    setNotes(c.notes || '');
+    setChosenTagIds((c.tags || []).map((t) => t.id));
+    setShowAdd(true);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  async function handleSubmitContact(e: React.FormEvent) {
     e.preventDefault();
-    if (!displayName.trim()) return;
-    const res = await fetch('/api/nguoi-quen', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    if (!displayName.trim() || saving) return;
+    setSaving(true);
+    try {
+      const payload = {
         display_name: displayName.trim(),
         birth_calendar: birthDay && birthMonth ? birthCal : null,
         birth_day: birthDay ? Number(birthDay) : null,
@@ -115,16 +150,28 @@ export function MyContactsTab() {
         visibility,
         notes: notes.trim() || null,
         tag_ids: chosenTagIds,
-      }),
-    });
+      };
+      const res = await fetch(editingId ? `/api/nguoi-quen/${editingId}` : '/api/nguoi-quen', {
+        method: editingId ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        resetForm();
+        load();
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDeleteContact(c: Contact) {
+    if (!window.confirm(`Xóa người quen "${c.display_name}"? Sinh nhật của người này trên lịch cũng sẽ được xóa.`)) {
+      return;
+    }
+    const res = await fetch(`/api/nguoi-quen/${c.id}`, { method: 'DELETE' });
     if (res.ok) {
-      setShowAdd(false);
-      setDisplayName('');
-      setBirthDay('');
-      setBirthMonth('');
-      setBirthYear('');
-      setNotes('');
-      setChosenTagIds([]);
+      if (editingId === c.id) resetForm();
       load();
     }
   }
@@ -146,7 +193,14 @@ export function MyContactsTab() {
         <p className="text-base text-[#6B5340]">Sổ bạn bè, đồng nghiệp, người quen.</p>
         <button
           type="button"
-          onClick={() => setShowAdd(!showAdd)}
+          onClick={() => {
+            if (showAdd) {
+              resetForm();
+            } else {
+              setEditingId(null);
+              setShowAdd(true);
+            }
+          }}
           className="touch-btn inline-flex items-center gap-2 rounded-2xl bg-[#9B1C1C] px-4 py-2 text-lg font-bold text-[#FFF8EC]"
         >
           <UserPlus className="h-5 w-5" />
@@ -156,10 +210,12 @@ export function MyContactsTab() {
 
       {showAdd && (
         <form
-          onSubmit={handleCreateContact}
+          onSubmit={handleSubmitContact}
           className="space-y-4 rounded-3xl border-2 border-[#9B1C1C] bg-[#FFFDF8] p-5"
         >
-          <h3 className="text-xl font-bold">Thêm người quen mới</h3>
+          <h3 className="text-xl font-bold">
+            {editingId ? 'Sửa thông tin người quen' : 'Thêm người quen mới'}
+          </h3>
 
           <div>
             <label className="block text-base font-semibold mb-1">Tên, cách gọi</label>
@@ -307,12 +363,24 @@ export function MyContactsTab() {
             />
           </div>
 
-          <button
-            type="submit"
-            className="touch-btn w-full rounded-2xl bg-[#9B1C1C] px-5 py-3 text-xl font-bold text-[#FFF8EC]"
-          >
-            Lưu người quen
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="submit"
+              disabled={saving}
+              className="touch-btn flex-1 rounded-2xl bg-[#9B1C1C] px-5 py-3 text-xl font-bold text-[#FFF8EC] disabled:opacity-60"
+            >
+              {saving ? 'Đang lưu...' : editingId ? 'Lưu thay đổi' : 'Lưu người quen'}
+            </button>
+            {editingId && (
+              <button
+                type="button"
+                onClick={resetForm}
+                className="touch-btn rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] px-5 py-3 text-lg font-semibold text-[#6B5340]"
+              >
+                Hủy
+              </button>
+            )}
+          </div>
         </form>
       )}
 
@@ -429,18 +497,40 @@ export function MyContactsTab() {
                     )}
                     {c.notes && <p className="mt-1 text-base text-[#6B5340]">Ghi chú: {c.notes}</p>}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWishTarget(c);
-                      const firstTag = c.tags?.[0]?.name;
-                      if (firstTag && WISH_TEMPLATES[firstTag]) setWishGroup(firstTag);
-                    }}
-                    className="touch-btn inline-flex items-center gap-1.5 rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] px-4 py-2 text-base font-semibold text-[#9B1C1C]"
-                  >
-                    <MessageSquareHeart className="h-5 w-5" />
-                    <span>Soạn lời chúc</span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setWishTarget(c);
+                        const firstTag = c.tags?.[0]?.name;
+                        if (firstTag && WISH_TEMPLATES[firstTag]) setWishGroup(firstTag);
+                      }}
+                      className="touch-btn inline-flex items-center gap-1.5 rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] px-3.5 py-2 text-base font-semibold text-[#9B1C1C]"
+                    >
+                      <MessageSquareHeart className="h-5 w-5" />
+                      <span>Soạn lời chúc</span>
+                    </button>
+                    {(!currentMemberId || !c.owner_member_id || c.owner_member_id === currentMemberId) && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => startEdit(c)}
+                          className="touch-btn inline-flex items-center gap-1 rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] px-3.5 py-2 text-base font-semibold text-[#3B2A1A]"
+                        >
+                          <Pencil className="h-4 w-4" />
+                          <span>Sửa</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteContact(c)}
+                          className="touch-btn inline-flex items-center gap-1 rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] px-3.5 py-2 text-base font-semibold text-[#9B1C1C]"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          <span>Xóa</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             );
