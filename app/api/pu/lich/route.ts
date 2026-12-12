@@ -96,11 +96,12 @@ export async function GET(req: NextRequest) {
   }
 
   const todayStr = todayVnIso();
+  const startStr = addDaysIso(todayStr, -7);
   const endStr = addDaysIso(todayStr, days);
   const todayParsed = parseIsoDate(todayStr)!;
   const todayJd = jdFromDate(todayParsed.day, todayParsed.month, todayParsed.year);
 
-  await generateOccurrences(family.id, todayStr, addDaysIso(todayStr, 95)).catch(() => {});
+  await generateOccurrences(family.id, startStr, addDaysIso(todayStr, 95)).catch(() => {});
 
   // Phân quyền chặt:
   // - Trong nhóm: CHỈ lấy sự kiện chung (ca_nha).
@@ -120,7 +121,7 @@ export async function GET(req: NextRequest) {
            AND o.status IN ('sap_toi', 'da_xong')
            AND e.visibility = 'ca_nha'
          ORDER BY o.solar_date ASC`,
-        [family.id, todayStr, endStr]
+        [family.id, startStr, endStr]
       )
     : await query(
         `SELECT
@@ -136,7 +137,7 @@ export async function GET(req: NextRequest) {
            AND o.status IN ('sap_toi', 'da_xong')
            AND (e.visibility = 'ca_nha' OR (e.visibility = 'rieng' AND e.owner_member_id = $4))
          ORDER BY o.solar_date ASC`,
-        [family.id, todayStr, endStr, member!.id]
+        [family.id, startStr, endStr, member!.id]
       );
 
   const settings = family.settings || {};
