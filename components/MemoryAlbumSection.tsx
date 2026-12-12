@@ -23,6 +23,7 @@ export interface MemoryPhoto {
 
 interface MemoryAlbumSectionProps {
   takenOn?: string;
+  allowDateEdit?: boolean;
   defaultCaption?: string;
   lunarLabel?: string;
   currentMemberId?: string;
@@ -181,6 +182,7 @@ function drawRoundedCover(
 
 export function MemoryAlbumSection({
   takenOn,
+  allowDateEdit = false,
   defaultCaption,
   lunarLabel,
   currentMemberId,
@@ -190,7 +192,11 @@ export function MemoryAlbumSection({
   const [photos, setPhotos] = useState<MemoryPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const [caption, setCaption] = useState('');
+  const [selectedDate, setSelectedDate] = useState(
+    takenOn || new Date().toISOString().slice(0, 10)
+  );
+  const [filterDate, setFilterDate] = useState(takenOn && !allowDateEdit ? takenOn : '');
+  const [caption, setCaption] = useState(allowDateEdit && defaultCaption ? defaultCaption : '');
   const [statusMsg, setStatusMsg] = useState('');
   const [previewPhoto, setPreviewPhoto] = useState<MemoryPhoto | null>(null);
 
@@ -208,7 +214,8 @@ export function MemoryAlbumSection({
   async function loadPhotos() {
     setLoading(true);
     try {
-      const q = takenOn ? `?taken_on=${encodeURIComponent(takenOn)}` : '';
+      const targetDate = allowDateEdit ? filterDate : takenOn;
+      const q = targetDate ? `?taken_on=${encodeURIComponent(targetDate)}` : '';
       const res = await fetch(`/api/ky-niem${q}`, { cache: 'no-store' });
       const data = await res.json();
       if (res.ok) setPhotos(data.photos || []);
@@ -218,11 +225,15 @@ export function MemoryAlbumSection({
   }
 
   useEffect(() => {
+    if (takenOn) setSelectedDate(takenOn);
+  }, [takenOn]);
+
+  useEffect(() => {
     loadPhotos();
     return () => {
       if (videoUrl) URL.revokeObjectURL(videoUrl);
     };
-  }, [takenOn]);
+  }, [takenOn, filterDate]);
 
   async function handleSelectFiles(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files || []).slice(0, 6);
@@ -240,7 +251,7 @@ export function MemoryAlbumSection({
           body: JSON.stringify({
             url: compressed,
             caption: caption.trim() || defaultCaption || '',
-            taken_on: takenOn,
+            taken_on: allowDateEdit ? selectedDate : takenOn,
           }),
         });
         const data = await res.json();
@@ -444,11 +455,20 @@ export function MemoryAlbumSection({
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row">
+        {allowDateEdit && (
+          <input
+            type="date"
+            value={selectedDate}
+            onChange={(e) => setSelectedDate(e.target.value)}
+            aria-label="Ngày chụp ảnh kỷ niệm"
+            className="min-h-[48px] rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] px-3 text-base font-semibold text-[#3B2A1A]"
+          />
+        )}
         <input
           type="text"
           value={caption}
           onChange={(e) => setCaption(e.target.value)}
-          placeholder="Lời ghi nhớ cho ảnh (ví dụ: Cả nhà sum họp tại Cẩm Đường)..."
+          placeholder="Lời ghi nhớ cho ảnh (ví dụ: Mùng 1 Tết cả nhà sum họp)..."
           className="min-h-[48px] flex-1 rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] px-3.5 text-base"
         />
         <input
@@ -469,6 +489,32 @@ export function MemoryAlbumSection({
           <span>{uploading ? 'Đang lưu ảnh...' : 'Thêm ảnh kỷ niệm'}</span>
         </button>
       </div>
+
+      {allowDateEdit && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-semibold text-[#6B5340]">Lọc xem:</span>
+          <button
+            type="button"
+            onClick={() => setFilterDate('')}
+            className={`rounded-full px-3 py-1 font-semibold ${
+              !filterDate ? 'bg-[#9B1C1C] text-[#FFF8EC]' : 'border border-[#E6D5BE] bg-[#FFF8EC] text-[#3B2A1A]'
+            }`}
+          >
+            Tất cả ảnh
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilterDate(selectedDate)}
+            className={`rounded-full px-3 py-1 font-semibold ${
+              filterDate === selectedDate
+                ? 'bg-[#9B1C1C] text-[#FFF8EC]'
+                : 'border border-[#E6D5BE] bg-[#FFF8EC] text-[#3B2A1A]'
+            }`}
+          >
+            Chỉ ngày {selectedDate.split('-').reverse().join('/')}
+          </button>
+        </div>
+      )}
 
       {statusMsg && (
         <p className="rounded-xl bg-[#DCFCE7] px-3 py-2 text-base font-semibold text-[#166534]">

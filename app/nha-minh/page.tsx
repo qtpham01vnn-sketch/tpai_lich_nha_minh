@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import { AuthGuard } from '@/components/AuthGuard';
 import { parseNoteStyle, noteStyleClass } from '@/lib/note-style';
-import { MemoryAlbumSection } from '@/components/MemoryAlbumSection';
 
 function relativeTimeVi(iso: string): string {
   const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
@@ -32,7 +31,7 @@ function relativeTimeVi(iso: string): string {
   return new Date(iso).toLocaleDateString('vi-VN');
 }
 
-function NhaMinhInner({ memberId, isAdmin }: { memberId: string; isAdmin: boolean }) {
+function NhaMinhInner({ memberId }: { memberId: string }) {
   const [data, setData] = useState<any>(null);
   const [posts, setPosts] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(false);
@@ -396,23 +395,21 @@ function NhaMinhInner({ memberId, isAdmin }: { memberId: string; isAdmin: boolea
         )}
       </section>
 
-      {/* 5. Album ảnh kỷ niệm & Video gia đình */}
-      <MemoryAlbumSection
-        title="Album kỷ niệm & Ghép Video Nhà mình"
-        defaultCaption="Kỷ niệm Nhà mình"
-        currentMemberId={memberId}
-        isAdmin={isAdmin}
-      />
+      {/* 5. Lối tắt sang Kho Ảnh kỷ niệm & Video */}
+      <Link
+        href="/ky-niem"
+        className="touch-btn flex items-center justify-between rounded-3xl border border-[#E6D5BE] bg-[#FFFDF8] p-5 hover:bg-[#F7ECDA]"
+      >
+        <div>
+          <h2 className="text-xl font-bold text-[#9B1C1C]">Kho Ảnh kỷ niệm & Ghép Video Nhà mình</h2>
+          <p className="text-base text-[#6B5340]">Lưu ảnh theo từng ngày và ghép thành video có nhạc.</p>
+        </div>
+        <span className="rounded-2xl bg-[#9B1C1C] px-4 py-2 text-base font-bold text-[#FFF8EC]">Mở</span>
+      </Link>
     </div>
   );
 }
 
 export default function NhaMinhPage() {
-  return (
-    <AuthGuard>
-      {({ member }) => (
-        <NhaMinhInner memberId={member.id} isAdmin={member.role === 'admin'} />
-      )}
-    </AuthGuard>
-  );
+  return <AuthGuard>{({ member }) => <NhaMinhInner memberId={member.id} />}</AuthGuard>;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -40,6 +40,7 @@ interface ChecklistItem {
   note: string | null;
   done: boolean;
   done_by_name: string | null;
+  assignee_member_id?: string | null;
   assignee_name?: string | null;
 }
 
@@ -66,6 +67,8 @@ function DipDetailInner({
   const [showPrayer, setShowPrayer] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [error, setError] = useState('');
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string>('');
 
   async function load() {
     const res = await fetch(`/api/occurrences/${params.id}`, { cache: 'no-store' });
@@ -84,6 +87,14 @@ function DipDetailInner({
     return () => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
+      }
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      if (audioUrlRef.current) {
+        URL.revokeObjectURL(audioUrlRef.current);
+        audioUrlRef.current = '';
       }
     };
   }, [params.id]);
@@ -121,21 +132,75 @@ function DipDetailInner({
     }
   }
 
-  function toggleSpeakPrayer(bodyText: string) {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  async function changeAssignee(itemId: string, nextMemberId: string) {
+    const memberObj = members.find((m) => m.id === nextMemberId) || null;
+    setItems((prev) =>
+      prev.map((i) =>
+        i.id === itemId
+          ? {
+              ...i,
+              assignee_member_id: nextMemberId || null,
+              assignee_name: memberObj ? memberObj.display_name : null,
+            }
+          : i
+      )
+    );
+    await fetch(`/api/checklist/${itemId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ assignee_member_id: nextMemberId || null }),
+    });
+  }
+
+  async function toggleSpeakPrayer(bodyText: string) {
+    if (typeof window === 'undefined') return;
     if (speaking) {
-      window.speechSynthesis.cancel();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
       setSpeaking(false);
       return;
     }
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(bodyText);
-    utter.lang = 'vi-VN';
-    utter.rate = 0.92;
-    utter.onend = () => setSpeaking(false);
-    utter.onerror = () => setSpeaking(false);
+
+    const voices = 'speechSynthesis' in window ? window.speechSynthesis.getVoices() : [];
+    const viVoice = voices.find((v) => v.lang.toLowerCase().startsWith('vi'));
+
+    if (viVoice) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(bodyText);
+      utter.voice = viVoice;
+      utter.lang = 'vi-VN';
+      utter.rate = 0.92;
+      utter.onend = () => setSpeaking(false);
+      utter.onerror = () => setSpeaking(false);
+      setSpeaking(true);
+      window.speechSynthesis.speak(utter);
+      return;
+    }
+
+    // Máy chưa có gói giọng tiếng Việt (như Windows): dùng giọng Việt chuẩn từ /api/tts
     setSpeaking(true);
-    window.speechSynthesis.speak(utter);
+    try {
+      const res = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: bodyText }),
+      });
+      if (!res.ok) throw new Error('TTS failed');
+      const blob = await res.blob();
+      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+      const url = URL.createObjectURL(blob);
+      audioUrlRef.current = url;
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => setSpeaking(false);
+      audio.onerror = () => setSpeaking(false);
+      await audio.play();
+    } catch {
+      setSpeaking(false);
+    }
   }
 
   async function toggleOccStatus() {
@@ -321,38 +386,57 @@ function DipDetailInner({
         ) : (
           <div className="space-y-2.5">
             {items.map((item) => (
-              <button
+              <div
                 key={item.id}
-                type="button"
-                onClick={() => toggleItem(item)}
-                className={`touch-btn w-full min-h-[56px] flex items-start gap-3 rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] px-4 py-3 text-left transition ${
-                  item.done ? 'opacity-65' : 'hover:bg-[#F7ECDA]'
+                className={`w-full min-h-[56px] flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] px-4 py-3 transition ${
+                  item.done ? 'opacity-70' : 'hover:bg-[#F7ECDA]'
                 }`}
               >
-                {item.done ? (
-                  <CheckCircle2 className={`${isBig ? 'h-8 w-8' : 'h-7 w-7'} mt-0.5 shrink-0 text-[#166534]`} />
-                ) : (
-                  <Circle className={`${isBig ? 'h-8 w-8' : 'h-7 w-7'} mt-0.5 shrink-0 text-[#9B1C1C]`} />
-                )}
-                <div>
-                  <p className={`text-xl font-medium ${item.done ? 'line-through text-[#6B5340]' : 'text-[#3B2A1A]'}`}>
-                    {item.text}
-                  </p>
-                  <div className="mt-0.5 flex flex-wrap gap-2 text-sm text-[#6B5340]">
-                    {item.assignee_name && (
-                      <span className="rounded-full bg-[#F7ECDA] px-2.5 py-0.5 font-semibold text-[#9B1C1C]">
-                        Phụ trách: {item.assignee_name}
-                      </span>
-                    )}
-                    {item.done && item.done_by_name && (
-                      <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 font-semibold text-[#166534]">
-                        {item.done_by_name} đã xong
-                      </span>
-                    )}
+                <button
+                  type="button"
+                  onClick={() => toggleItem(item)}
+                  className="touch-btn flex min-w-0 flex-1 items-start gap-3 text-left"
+                >
+                  {item.done ? (
+                    <CheckCircle2 className={`${isBig ? 'h-8 w-8' : 'h-7 w-7'} mt-0.5 shrink-0 text-[#166534]`} />
+                  ) : (
+                    <Circle className={`${isBig ? 'h-8 w-8' : 'h-7 w-7'} mt-0.5 shrink-0 text-[#9B1C1C]`} />
+                  )}
+                  <div className="min-w-0">
+                    <p className={`text-xl font-medium ${item.done ? 'line-through text-[#6B5340]' : 'text-[#3B2A1A]'}`}>
+                      {item.text}
+                    </p>
+                    <div className="mt-0.5 flex flex-wrap gap-2 text-sm text-[#6B5340]">
+                      {item.assignee_name && (
+                        <span className="rounded-full bg-[#F7ECDA] px-2.5 py-0.5 font-semibold text-[#9B1C1C]">
+                          Phụ trách: {item.assignee_name}
+                        </span>
+                      )}
+                      {item.done && item.done_by_name && (
+                        <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 font-semibold text-[#166534]">
+                          {item.done_by_name} đã xong
+                        </span>
+                      )}
+                    </div>
+                    {item.note && <p className="text-base text-[#6B5340]">Ghi chú: {item.note}</p>}
                   </div>
-                  {item.note && <p className="text-base text-[#6B5340]">Ghi chú: {item.note}</p>}
-                </div>
-              </button>
+                </button>
+                {members.length > 0 && (
+                  <select
+                    value={item.assignee_member_id || ''}
+                    onChange={(e) => changeAssignee(item.id, e.target.value)}
+                    aria-label={`Phân công cho việc ${item.text}`}
+                    className="min-h-[40px] rounded-xl border border-[#E6D5BE] bg-white px-2.5 text-sm font-semibold text-[#3B2A1A]"
+                  >
+                    <option value="">Cả nhà</option>
+                    {members.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.display_name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
             ))}
           </div>
         )}

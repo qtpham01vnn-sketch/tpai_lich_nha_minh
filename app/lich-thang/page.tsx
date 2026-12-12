@@ -12,6 +12,7 @@ import {
   Trash2,
   Pencil,
   Save,
+  Camera,
 } from 'lucide-react';
 import { AuthGuard } from '@/components/AuthGuard';
 import { VoiceMicButton } from '@/components/VoiceMicButton';
@@ -335,10 +336,23 @@ function LichThangInner() {
         {/* Khung chi tiết & ghi chú ngày đang chọn */}
         {selected && (
           <section className="space-y-4 rounded-3xl border-2 border-[#E6D5BE] bg-[#FFFDF8] p-4 sm:p-5 lg:sticky lg:top-28">
-            <h2 className="text-xl font-bold text-[#9B1C1C]">
-              Ngày {selected.day}/{month}/{year} (Âm: {selected.lunar_day}/{selected.lunar_month}
-              {selected.lunar_leap ? ' nhuận' : ''})
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xl font-bold text-[#9B1C1C]">
+                Ngày {selected.day}/{month}/{year} (Âm: {selected.lunar_day}/{selected.lunar_month}
+                {selected.lunar_leap ? ' nhuận' : ''})
+              </h2>
+              <Link
+                href={`/ky-niem?ngay=${selected.iso}${
+                  selected.occurrences[0]?.title
+                    ? `&ten=${encodeURIComponent(selected.occurrences[0].title)}`
+                    : ''
+                }`}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#9B1C1C] bg-[#FFF8EC] px-3 py-1.5 text-sm font-bold text-[#9B1C1C] hover:bg-[#F7ECDA]"
+              >
+                <Camera className="h-4 w-4" />
+                <span>Ảnh kỷ niệm ngày này</span>
+              </Link>
+            </div>
 
             {selected.occurrences.length > 0 && (
               <div className="space-y-2">

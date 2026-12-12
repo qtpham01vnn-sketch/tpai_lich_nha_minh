@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Sun, CalendarDays, UserCircle2, HelpCircle, ShieldCheck, Home, LogOut } from 'lucide-react';
+import { Sun, CalendarDays, UserCircle2, HelpCircle, ShieldCheck, Home, LogOut, Camera } from 'lucide-react';
 
 export interface MemberInfo {
   id: string;
@@ -43,6 +43,7 @@ export function AppShell({ member, family, children }: AppShellProps) {
     { href: '/', label: 'Hôm nay', icon: Sun },
     { href: '/nha-minh', label: 'Nhà mình', icon: Home },
     { href: '/lich-thang', label: 'Lịch tháng', icon: CalendarDays },
+    { href: '/ky-niem', label: 'Kỷ niệm', icon: Camera },
     { href: '/cua-toi', label: 'Của tôi', icon: UserCircle2 },
     ...(member.role === 'admin'
       ? [{ href: '/quan-ly-nha', label: 'Quản lý nhà', icon: ShieldCheck }]
