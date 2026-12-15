@@ -18,6 +18,7 @@ import {
 import type { MemberInfo } from './AppShell';
 import { parseNoteStyle, noteStyleClass } from '@/lib/note-style';
 import { VoiceMicButton } from './VoiceMicButton';
+import { getDayVanNien } from '@/lib/van-nien.mjs';
 
 interface HomNayData {
   today: {
@@ -342,32 +343,70 @@ export function TodayScreen({ member }: { member: MemberInfo }) {
         )
       )}
 
-      {/* 2. Ngày dương, ngày âm, năm Can Chi, thời tiết */}
+      {/* 2. Ngày dương, ngày âm, năm Can Chi, Vạn Niên, thời tiết */}
       <section
         aria-label="Ngày hôm nay"
-        className="rounded-3xl border-2 border-[#E6D5BE] bg-[#FFFDF8] p-5 shadow-sm"
+        className="rounded-3xl border-2 border-[#E6D5BE] bg-[#FFFDF8] p-5 shadow-sm dark:border-slate-800 dark:bg-[#131C2E]"
       >
-        <p className="text-lg font-semibold text-[#6B5340]">{data.today.weekday}</p>
+        <p className="text-lg font-semibold text-[#6B5340] dark:text-slate-400">{data.today.weekday}</p>
         <div className="mt-1 flex flex-wrap items-baseline justify-between gap-3">
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#3B2A1A]">
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#3B2A1A] dark:text-white">
             {data.today.solar_display}
           </h1>
-          <div className="rounded-2xl bg-[#F7ECDA] px-4 py-2 text-right">
-            <p className="text-2xl md:text-3xl font-bold text-[#9B1C1C]">
+          <div className="rounded-2xl bg-[#F7ECDA] px-4 py-2 text-right dark:bg-amber-500/15 dark:border dark:border-amber-500/30">
+            <p className="text-2xl md:text-3xl font-bold text-[#9B1C1C] dark:text-amber-300">
               {data.today.lunar_day}/{data.today.lunar_month}
               {data.today.lunar_leap ? ' nhuận' : ''} âm
             </p>
-            <p className="text-base font-medium text-[#6B5340]">Năm {data.today.can_chi_year}</p>
+            <p className="text-base font-medium text-[#6B5340] dark:text-slate-300">
+              Năm {data.today.can_chi_year}
+            </p>
           </div>
         </div>
 
+        {(() => {
+          const [yy, mm, dd] = data.today.solar_date.split('-').map(Number);
+          if (!yy || !mm || !dd) return null;
+          const vn = getDayVanNien(dd, mm, yy);
+          return (
+            <div className="mt-4 rounded-2xl border border-[#E6D5BE]/80 bg-[#FFF8EC]/80 p-3.5 space-y-1.5 text-sm sm:text-base dark:border-slate-800 dark:bg-slate-900/70">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-[#3B2A1A] dark:text-slate-200">
+                  Ngày {vn.dayCanChi} · Tháng {vn.monthCanChi} · Tiết {vn.tietKhi}
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs sm:text-sm font-bold ${
+                    vn.isHoangDao
+                      ? 'bg-emerald-600/15 text-[#166534] dark:bg-emerald-500/20 dark:text-emerald-300'
+                      : 'bg-red-600/15 text-[#9B1C1C] dark:bg-red-500/20 dark:text-red-300'
+                  }`}
+                >
+                  {vn.hoangDaoLabel} · Trực {vn.truc.name}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span className="text-xs sm:text-sm text-[#6B5340] dark:text-slate-400">
+                  Giờ Hoàng Đạo: <strong className="text-[#3B2A1A] dark:text-slate-200">{vn.hoangDaoHours.join(' · ')}</strong>
+                </span>
+                <Link
+                  href={`/xem-ngay?date=${data.today.solar_date}`}
+                  className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#9B1C1C] underline underline-offset-4 hover:opacity-80 dark:text-sky-400"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Xem hợp tuổi</span>
+                </Link>
+              </div>
+            </div>
+          );
+        })()}
+
         {data.weather && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E6D5BE] pt-3 text-base text-[#3B2A1A]">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E6D5BE] dark:border-slate-800 pt-3 text-base text-[#3B2A1A] dark:text-slate-200">
             <span className="inline-flex items-center gap-2 font-medium">
               <CloudSun className="h-5 w-5 text-[#C2410C]" />
               {data.weather}
             </span>
-            <span className="text-xs text-[#6B5340]">Nguồn: Open-Meteo</span>
+            <span className="text-xs text-[#6B5340] dark:text-slate-400">Nguồn: Open-Meteo</span>
           </div>
         )}
       </section>

@@ -80,11 +80,42 @@ export async function GET(req: NextRequest) {
     });
   }
 
+  const todayIso = toIsoDate({
+    day: now.getUTCDate(),
+    month: now.getUTCMonth() + 1,
+    year: now.getUTCFullYear(),
+  });
+
+  const upcomingRes = await query(
+    `SELECT
+       o.id, o.solar_date::text, o.lunar_label, o.is_tien_thuong, o.status,
+       e.kind, e.title, e.color, e.visibility, e.owner_member_id,
+       (o.solar_date - $2::date) AS days_left
+     FROM lich_nha.occurrences o
+     JOIN lich_nha.events e ON e.id = o.event_id
+     WHERE o.family_id = $1
+       AND o.solar_date >= $2::date
+       AND o.solar_date <= ($2::date + interval '365 days')
+       AND o.status = 'sap_toi'
+       AND (e.visibility = 'ca_nha' OR e.owner_member_id = $3)
+     ORDER BY o.solar_date ASC, o.is_tien_thuong DESC
+     LIMIT 50`,
+    [session.family.id, todayIso, session.member.id]
+  );
+
+  const upcoming = filterMonthlyOverlappingLe(upcomingRes.rows).map((row: any) => ({
+    ...row,
+    days_left: Number(row.days_left),
+    title: tenDipHienThi(row, row, settings),
+  }));
+
   return NextResponse.json({
     year,
     month,
+    today_iso: todayIso,
     member_id: session.member.id,
     member_color: session.member.color,
     days,
+    upcoming,
   });
 }

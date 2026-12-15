@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Sun, CalendarDays, UserCircle2, HelpCircle, ShieldCheck, Home, LogOut, Camera } from 'lucide-react';
+import { Sun, Moon, CalendarDays, UserCircle2, HelpCircle, ShieldCheck, Home, LogOut, Sparkles, Camera } from 'lucide-react';
 
 export interface MemberInfo {
   id: string;
@@ -30,6 +30,25 @@ interface AppShellProps {
 export function AppShell({ member, family, children }: AppShellProps) {
   const pathname = usePathname();
   const isBig = member.big_text;
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('tpai_theme');
+      const isDark = saved === 'dark';
+      setDark(isDark);
+      document.documentElement.classList.toggle('dark', isDark);
+    } catch {}
+  }, []);
+
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle('dark', next);
+    try {
+      localStorage.setItem('tpai_theme', next ? 'dark' : 'light');
+    } catch {}
+  }
 
   useEffect(() => {
     if (isBig) {
@@ -68,20 +87,40 @@ export function AppShell({ member, family, children }: AppShellProps) {
   };
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#FFF8EC] text-[#3B2A1A] pb-24 md:pb-10">
-      <header className="sticky top-0 z-30 border-b border-[#E6D5BE] bg-[#FFF8EC]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2.5 px-4 py-3">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#FFF8EC] text-[#3B2A1A] dark:bg-[#0B1120] dark:text-slate-100 pb-24 md:pb-10 transition-colors">
+      <header className="sticky top-0 z-30 border-b border-[#E6D5BE] bg-[#FFF8EC]/95 dark:border-slate-800 dark:bg-[#0B1120]/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Link href="/" className="text-xl sm:text-2xl font-bold tracking-tight text-[#9B1C1C]">
+            <Link href="/" className="text-xl sm:text-2xl font-bold tracking-tight text-[#9B1C1C] dark:text-sky-400">
               TPAI Lịch nhà mình
             </Link>
-            <div className="flex items-center gap-2 sm:gap-3">
-              <p className="text-sm sm:text-base font-medium text-[#6B5340]">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <p className="hidden sm:block text-sm sm:text-base font-medium text-[#6B5340] dark:text-slate-400">
                 {family.name} · Chào {member.display_name}
               </p>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                title={dark ? 'Chuyển giao diện Sáng ấm' : 'Chuyển giao diện Tối dịu mắt'}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6D5BE] bg-[#FFFDF8] px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-[#3B2A1A] hover:bg-[#F7ECDA] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                {dark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-[#9B1C1C]" />}
+                <span>{dark ? 'Sáng' : 'Tối'}</span>
+              </button>
+              <Link
+                href="/xem-ngay"
+                className={`inline-flex items-center gap-1 rounded-xl border px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold transition ${
+                  pathname.startsWith('/xem-ngay')
+                    ? 'border-[#9B1C1C] bg-[#9B1C1C] text-[#FFF8EC] dark:border-sky-500 dark:bg-sky-600 dark:text-white'
+                    : 'border-[#E6D5BE] bg-[#FFFDF8] text-[#9B1C1C] hover:bg-[#F7ECDA] dark:border-slate-700 dark:bg-slate-800 dark:text-sky-400 dark:hover:bg-slate-700'
+                }`}
+              >
+                <Sparkles className="h-4 w-4 shrink-0" />
+                <span>Xem tuổi</span>
+              </Link>
               <Link
                 href="/huong-dan"
-                className="hidden md:inline-flex items-center gap-1 rounded-xl border border-[#E6D5BE] bg-[#FFFDF8] px-3 py-1.5 text-sm font-semibold text-[#9B1C1C] hover:bg-[#F7ECDA]"
+                className="hidden md:inline-flex items-center gap-1 rounded-xl border border-[#E6D5BE] bg-[#FFFDF8] px-3 py-1.5 text-sm font-semibold text-[#9B1C1C] hover:bg-[#F7ECDA] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 <HelpCircle className="h-4 w-4" />
                 <span>Hướng dẫn</span>
@@ -92,10 +131,10 @@ export function AppShell({ member, family, children }: AppShellProps) {
                   await fetch('/api/auth/logout', { method: 'POST' });
                   window.location.href = '/';
                 }}
-                className="inline-flex items-center gap-1 rounded-xl border border-[#E6D5BE] bg-[#FFFDF8] px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#6B5340] hover:bg-[#FEE2E2] hover:text-[#9B1C1C]"
+                className="inline-flex items-center gap-1 rounded-xl border border-[#E6D5BE] bg-[#FFFDF8] px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#6B5340] hover:bg-[#FEE2E2] hover:text-[#9B1C1C] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-red-950/60 dark:hover:text-red-300"
               >
                 <LogOut className="h-4 w-4 shrink-0" />
-                <span>Đăng xuất</span>
+                <span className="hidden sm:inline">Đăng xuất</span>
               </button>
             </div>
           </div>
@@ -109,8 +148,8 @@ export function AppShell({ member, family, children }: AppShellProps) {
                   href={item.href}
                   className={`touch-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-base font-semibold transition ${
                     active
-                      ? 'bg-[#9B1C1C] text-[#FFF8EC]'
-                      : 'bg-[#FFFDF8] text-[#3B2A1A] border border-[#E6D5BE] hover:bg-[#F7ECDA]'
+                      ? 'bg-[#9B1C1C] text-[#FFF8EC] dark:bg-sky-600 dark:text-white'
+                      : 'bg-[#FFFDF8] text-[#3B2A1A] border border-[#E6D5BE] hover:bg-[#F7ECDA] dark:bg-slate-800/80 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-700'
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -122,18 +161,18 @@ export function AppShell({ member, family, children }: AppShellProps) {
         </div>
       </header>
 
-      <main className={`mx-auto px-4 py-5 ${pathname.startsWith('/lich-thang') ? 'max-w-7xl' : 'max-w-3xl'}`}>
+      <main className={`mx-auto px-4 py-5 ${pathname.startsWith('/lich-thang') || pathname.startsWith('/xem-ngay') ? 'max-w-7xl' : 'max-w-3xl'}`}>
         {children}
       </main>
 
       {/* Thanh điều hướng dưới đáy cho điện thoại: tối đa 5 nút, vừa khít 360px */}
       <nav
         aria-label="Điều hướng chính"
-        className="fixed bottom-0 left-0 right-0 z-30 w-full max-w-full border-t border-[#E6D5BE] bg-[#FFFDF8]/95 backdrop-blur-sm md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-30 w-full max-w-full border-t border-[#E6D5BE] bg-[#FFFDF8]/95 dark:border-slate-800 dark:bg-[#0F172A]/95 backdrop-blur-sm md:hidden"
       >
         <div
           className={`mx-auto grid max-w-3xl ${
-            navItems.length === 5 ? 'grid-cols-5' : 'grid-cols-4'
+            navItems.length === 6 ? 'grid-cols-6' : navItems.length === 5 ? 'grid-cols-5' : 'grid-cols-4'
           } gap-1 px-1 py-1.5`}
         >
           {navItems.map((item) => {
@@ -145,8 +184,8 @@ export function AppShell({ member, family, children }: AppShellProps) {
                 href={item.href}
                 className={`touch-btn min-w-0 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-center transition ${
                   active
-                    ? 'bg-[#9B1C1C] text-[#FFF8EC] font-semibold'
-                    : 'text-[#3B2A1A] hover:bg-[#F7ECDA]'
+                    ? 'bg-[#9B1C1C] text-[#FFF8EC] dark:bg-sky-600 dark:text-white font-semibold'
+                    : 'text-[#3B2A1A] hover:bg-[#F7ECDA] dark:text-slate-300 dark:hover:bg-slate-800'
                 }`}
               >
                 <Icon className="h-5 w-5 shrink-0" />

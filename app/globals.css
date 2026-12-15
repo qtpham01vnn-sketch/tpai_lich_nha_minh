@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --bg-cream: #FFF8EC;
@@ -13,6 +14,19 @@
   --accent-done: #166534;
 }
 
+html.dark {
+  --bg-cream: #0B1120;
+  --bg-card: #131C2E;
+  --bg-warm-tint: #1E293B;
+  --text-brown: #F1F5F9;
+  --text-muted: #94A3B8;
+  --border-warm: #273549;
+  --accent-today: #38BDF8;
+  --accent-tomorrow: #F59E0B;
+  --accent-soon: #FBBF24;
+  --accent-done: #34D399;
+}
+
 html,
 body {
   background-color: var(--bg-cream);
@@ -20,6 +34,7 @@ body {
   font-size: 18px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 body.big-text-mode {
