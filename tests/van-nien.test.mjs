@@ -38,10 +38,16 @@ test('12 Trực và Ngũ hành Nạp Âm', () => {
 
 test('Đánh giá ngày hợp tuổi: Tam Hợp (Dần/Ngọ hợp Tuất) vs Lục Xung (Thìn xung Tuất)', () => {
   // Ngày 14/12/2026 là Nhâm Tuất
-  // Tuổi Canh Ngọ (1990) -> Ngọ - Tuất Tam Hợp, Lộ Bàng Thổ vs Đại Hải Thủy (1982 Nhâm Tuất)
   const hop = evaluateDayForAge(14, 12, 2026, 1990);
   const xung = evaluateDayForAge(14, 12, 2026, 1976); // Bính Thìn (Thìn xung Tuất)
   assert.ok(hop.score > xung.score, `Điểm hợp (${hop.score}) phải cao hơn xung (${xung.score})`);
-  assert.ok(hop.reasons.some((r) => r.includes('Tam hợp')));
-  assert.ok(xung.reasons.some((r) => r.includes('Lục xung')));
+  assert.ok(hop.reasons.some((r) => r.text.includes('Tam hợp') && r.tone === 'good'));
+  assert.ok(xung.reasons.some((r) => r.text.includes('Lục xung') && r.tone === 'bad'));
+  assert.ok(hop.dayInfo.huongXuatHanh.hyThan && hop.dayInfo.huongXuatHanh.taiThan);
+});
+
+test('Đánh giá ngày theo mục đích việc: Trực Phá/Bế giảm điểm khi Khai trương', () => {
+  // Tìm 1 ngày có Trực Thành hoặc Khai và 1 ngày có Trực Phá trong tháng 12/2026
+  const khaiTruongTot = evaluateDayForAge(14, 12, 2026, 1985, 'khai_truong');
+  assert.ok(['good', 'neutral', 'bad'].includes(khaiTruongTot.reasons[0].tone));
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -9,12 +9,25 @@ import {
   Clock,
   CheckCircle2,
   AlertTriangle,
+  MinusCircle,
+  XCircle,
   ArrowLeft,
   Star,
+  Compass,
+  Users,
+  ArrowRightLeft,
 } from 'lucide-react';
 import { AuthGuard } from '@/components/AuthGuard';
-import { canChiYear, solarToLunar } from '@/lib/amlich.mjs';
-import { evaluateDayForAge } from '@/lib/van-nien.mjs';
+import { canChiYear, lunarToSolar, solarToLunar } from '@/lib/amlich.mjs';
+import { evaluateDayForAge, PURPOSES } from '@/lib/van-nien.mjs';
+
+interface FamilyMemberOption {
+  id: string;
+  display_name: string;
+  birth_year: number | null;
+}
+
+const STORAGE_MEMBER_YEARS_KEY = 'tpai_member_birth_years_v1';
 
 function todayIsoLocal() {
   const d = new Date();
@@ -57,6 +70,35 @@ function XemNgayInner() {
   const [dateIso, setDateIso] = useState<string>(initialDate);
   const [birthYear, setBirthYear] = useState<number>(1975);
   const [birthInput, setBirthInput] = useState<string>('1975');
+  const [purposeId, setPurposeId] = useState<string>('chung');
+
+  const [members, setMembers] = useState<FamilyMemberOption[]>([]);
+  const [selectedMemberId, setSelectedMemberId] = useState<string>('');
+  const [savedYears, setSavedYears] = useState<Record<string, number>>({});
+
+  // Đổi ngày Âm -> Dương
+  const nowLunar = useMemo(() => {
+    const d = new Date();
+    return solarToLunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
+  }, []);
+  const [lunarDayInput, setLunarDayInput] = useState<number>(nowLunar.day);
+  const [lunarMonthInput, setLunarMonthInput] = useState<number>(nowLunar.month);
+  const [lunarYearInput, setLunarYearInput] = useState<number>(nowLunar.year);
+  const [lunarLeapInput, setLunarLeapInput] = useState<boolean>(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_MEMBER_YEARS_KEY);
+      if (raw) setSavedYears(JSON.parse(raw));
+    } catch {}
+
+    fetch('/api/xem-ngay/members', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.members) setMembers(d.members);
+      })
+      .catch(() => {});
+  }, []);
 
   const [y, m, d] = useMemo(() => {
     const parts = dateIso.split('-').map(Number);
@@ -68,11 +110,25 @@ function XemNgayInner() {
   const validBirthYear = birthYear >= 1900 && birthYear <= 2100 ? birthYear : 1975;
 
   const result = useMemo(
-    () => evaluateDayForAge(d, m, y, validBirthYear),
-    [d, m, y, validBirthYear]
+    () => evaluateDayForAge(d, m, y, validBirthYear, purposeId),
+    [d, m, y, validBirthYear, purposeId]
   );
 
-  // Tìm các ngày tốt nhất trong tháng đang xem cho tuổi này
+  const convertedSolar = useMemo(() => {
+    if (
+      lunarDayInput < 1 ||
+      lunarDayInput > 30 ||
+      lunarMonthInput < 1 ||
+      lunarMonthInput > 12 ||
+      lunarYearInput < 1900 ||
+      lunarYearInput > 2100
+    ) {
+      return null;
+    }
+    return lunarToSolar(lunarDayInput, lunarMonthInput, lunarYearInput, lunarLeapInput);
+  }, [lunarDayInput, lunarMonthInput, lunarYearInput, lunarLeapInput]);
+
+  // Tìm các ngày tốt nhất trong tháng đang xem cho tuổi và mục đích đã chọn
   const bestDaysInMonth = useMemo(() => {
     const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
     const list: Array<{
@@ -86,7 +142,7 @@ function XemNgayInner() {
       dayCanChi: string;
     }> = [];
     for (let day = 1; day <= daysInMonth; day++) {
-      const ev = evaluateDayForAge(day, m, y, validBirthYear);
+      const ev = evaluateDayForAge(day, m, y, validBirthYear, purposeId);
       const l = solarToLunar(day, m, y);
       const iso = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       list.push({
@@ -104,7 +160,7 @@ function XemNgayInner() {
       .filter((x) => x.score >= 7)
       .sort((a, b) => b.score - a.score || (b.isHoangDao ? 1 : 0) - (a.isHoangDao ? 1 : 0))
       .slice(0, 8);
-  }, [y, m, validBirthYear]);
+  }, [y, m, validBirthYear, purposeId]);
 
   const style = LEVEL_STYLES[result.level] || LEVEL_STYLES.neutral;
 
@@ -113,6 +169,22 @@ function XemNgayInner() {
     const num = Number(val);
     if (Number.isInteger(num) && num >= 1900 && num <= 2100) {
       setBirthYear(num);
+      if (selectedMemberId) {
+        const next = { ...savedYears, [selectedMemberId]: num };
+        setSavedYears(next);
+        try {
+          localStorage.setItem(STORAGE_MEMBER_YEARS_KEY, JSON.stringify(next));
+        } catch {}
+      }
+    }
+  }
+
+  function selectFamilyMember(mem: FamilyMemberOption) {
+    setSelectedMemberId(mem.id);
+    const yr = savedYears[mem.id] || mem.birth_year;
+    if (yr) {
+      setBirthYear(yr);
+      setBirthInput(String(yr));
     }
   }
 
@@ -126,7 +198,7 @@ function XemNgayInner() {
             <span>Xem Ngày Tốt Xấu & Hợp Tuổi</span>
           </h1>
           <p className="text-sm text-[#6B5340] dark:text-slate-400 mt-0.5">
-            Chọn ngày bất kỳ và năm sinh để xem độ hợp tuổi, Hoàng Đạo, 12 Trực và giờ tốt.
+            Chọn ngày, chọn tuổi và việc dự định để xem độ hợp, Hoàng Đạo, 12 Trực, giờ và hướng tốt.
           </p>
         </div>
         <Link
@@ -138,7 +210,7 @@ function XemNgayInner() {
         </Link>
       </div>
 
-      {/* Bộ chọn Ngày & Năm sinh */}
+      {/* Bộ chọn Ngày, Năm sinh & Mục đích việc */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="rounded-3xl border border-[#E6D5BE] bg-[#FFFDF8] p-4 sm:p-5 space-y-3 dark:border-slate-800 dark:bg-[#131C2E]">
           <label className="block text-sm font-bold text-[#6B5340] dark:text-slate-300">
@@ -171,13 +243,63 @@ function XemNgayInner() {
             {result.dayInfo.lunar.year}
             {result.dayInfo.lunar.leap ? ' (nhuận)' : ''} · Năm {result.dayInfo.yearCanChi}
           </p>
+
+          <div className="pt-2 border-t border-[#E6D5BE]/70 dark:border-slate-800 space-y-2">
+            <span className="block text-xs font-bold text-[#6B5340] dark:text-slate-400">
+              Việc dự định làm:
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {PURPOSES.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setPurposeId(p.id)}
+                  className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold border transition ${
+                    purposeId === p.id
+                      ? 'border-[#9B1C1C] bg-[#9B1C1C] text-white dark:border-sky-500 dark:bg-sky-600'
+                      : 'border-[#E6D5BE] bg-[#FFF8EC] text-[#3B2A1A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="rounded-3xl border border-[#E6D5BE] bg-[#FFFDF8] p-4 sm:p-5 space-y-3 dark:border-slate-800 dark:bg-[#131C2E]">
           <label className="block text-sm font-bold text-[#6B5340] dark:text-slate-300">
-            2. Nhập năm sinh người xem (Dương lịch)
+            2. Chọn người nhà hoặc nhập năm sinh
           </label>
-          <div className="flex items-center gap-2">
+
+          {members.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B5340] dark:text-slate-400 mr-1">
+                <Users className="h-3.5 w-3.5" /> Nhà mình:
+              </span>
+              {members.map((mem) => {
+                const knownYear = savedYears[mem.id] || mem.birth_year;
+                const active = selectedMemberId === mem.id;
+                return (
+                  <button
+                    key={mem.id}
+                    type="button"
+                    onClick={() => selectFamilyMember(mem)}
+                    className={`rounded-xl px-2.5 py-1 text-xs font-bold border transition ${
+                      active
+                        ? 'border-[#9B1C1C] bg-[#9B1C1C] text-white dark:border-sky-500 dark:bg-sky-600'
+                        : 'border-[#E6D5BE] bg-[#FFF8EC] text-[#3B2A1A] hover:bg-[#F7ECDA] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    }`}
+                  >
+                    {mem.display_name}
+                    {knownYear ? ` (${knownYear})` : ''}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2">
             <input
               type="number"
               min={1920}
@@ -185,7 +307,7 @@ function XemNgayInner() {
               value={birthInput}
               onChange={(e) => handleBirthChange(e.target.value)}
               placeholder="Ví dụ: 1975"
-              className="min-h-[46px] w-36 rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] px-3.5 py-2 text-lg font-bold text-[#3B2A1A] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              className="min-h-[46px] w-32 rounded-2xl border-2 border-[#E6D5BE] bg-[#FFF8EC] px-3.5 py-2 text-lg font-bold text-[#3B2A1A] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             />
             <div className="flex flex-wrap gap-1.5">
               {[1960, 1970, 1975, 1980, 1985, 1990].map((yr) => (
@@ -193,11 +315,12 @@ function XemNgayInner() {
                   key={yr}
                   type="button"
                   onClick={() => {
+                    setSelectedMemberId('');
                     setBirthYear(yr);
                     setBirthInput(String(yr));
                   }}
                   className={`rounded-xl px-2.5 py-1.5 text-xs font-bold border ${
-                    validBirthYear === yr
+                    validBirthYear === yr && !selectedMemberId
                       ? 'border-[#9B1C1C] bg-[#9B1C1C] text-white dark:border-sky-500 dark:bg-sky-600'
                       : 'border-[#E6D5BE] bg-[#FFF8EC] text-[#3B2A1A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
@@ -207,9 +330,15 @@ function XemNgayInner() {
               ))}
             </div>
           </div>
+
           <p className="text-sm font-semibold text-[#3B2A1A] dark:text-sky-300">
             Tuổi {result.ageCanChi} · Mệnh {result.ageNapAm.name} ({result.ageNapAm.element})
           </p>
+          {selectedMemberId && (
+            <p className="text-xs text-[#6B5340] dark:text-slate-400">
+              Gõ năm sinh để tự động lưu cho thành viên đang chọn trên máy này.
+            </p>
+          )}
         </div>
       </div>
 
@@ -232,10 +361,24 @@ function XemNgayInner() {
           </div>
 
           <div className="space-y-2 pt-2 border-t border-black/10 dark:border-white/10">
-            {result.reasons.map((r, i) => (
-              <div key={i} className="flex items-start gap-2 text-sm sm:text-base text-[#3B2A1A] dark:text-slate-200">
-                <CheckCircle2 className="h-5 w-5 mt-0.5 shrink-0 text-[#166534] dark:text-emerald-400" />
-                <span>{r}</span>
+            {result.reasons.map((r: { text: string; tone: string }, i: number) => (
+              <div key={i} className="flex items-start gap-2 text-sm sm:text-base">
+                {r.tone === 'good' ? (
+                  <CheckCircle2 className="h-5 w-5 mt-0.5 shrink-0 text-[#166534] dark:text-emerald-400" />
+                ) : r.tone === 'bad' ? (
+                  <XCircle className="h-5 w-5 mt-0.5 shrink-0 text-[#DC2626] dark:text-red-400" />
+                ) : (
+                  <MinusCircle className="h-5 w-5 mt-0.5 shrink-0 text-[#A16207] dark:text-amber-400" />
+                )}
+                <span
+                  className={
+                    r.tone === 'bad'
+                      ? 'font-medium text-[#9B1C1C] dark:text-red-300'
+                      : 'text-[#3B2A1A] dark:text-slate-200'
+                  }
+                >
+                  {r.text}
+                </span>
               </div>
             ))}
           </div>
@@ -251,7 +394,7 @@ function XemNgayInner() {
           </div>
         </div>
 
-        {/* Thông tin Vạn Niên & Giờ Hoàng Đạo chi tiết */}
+        {/* Thông tin Vạn Niên, Hướng xuất hành & Giờ Hoàng Đạo */}
         <div className="space-y-4">
           <div className="rounded-3xl border border-[#E6D5BE] bg-[#FFFDF8] p-5 space-y-3 dark:border-slate-800 dark:bg-[#131C2E]">
             <h3 className="text-lg font-bold text-[#9B1C1C] dark:text-sky-400 flex items-center gap-2">
@@ -289,6 +432,16 @@ function XemNgayInner() {
                   {result.dayInfo.hoangDaoLabel} · Trực {result.dayInfo.truc.name}
                 </span>
               </div>
+              <div className="flex justify-between items-center pt-1 border-t border-[#E6D5BE]/60 dark:border-slate-800">
+                <span className="text-[#6B5340] dark:text-slate-400 inline-flex items-center gap-1">
+                  <Compass className="h-4 w-4 text-[#9B1C1C] dark:text-sky-400" />
+                  Hướng xuất hành
+                </span>
+                <span className="font-bold text-right">
+                  Hỷ thần: {result.dayInfo.huongXuatHanh.hyThan} · Tài thần:{' '}
+                  {result.dayInfo.huongXuatHanh.taiThan}
+                </span>
+              </div>
             </div>
 
             <div className="pt-3 border-t border-[#E6D5BE]/70 dark:border-slate-800">
@@ -314,7 +467,7 @@ function XemNgayInner() {
         </div>
       </div>
 
-      {/* Gợi ý những ngày tốt nhất trong tháng cho tuổi đã chọn */}
+      {/* Gợi ý những ngày tốt nhất trong tháng */}
       <div className="rounded-3xl border border-[#E6D5BE] bg-[#FFFDF8] p-5 space-y-3 dark:border-slate-800 dark:bg-[#131C2E]">
         <h3 className="text-lg font-bold text-[#9B1C1C] dark:text-sky-400 flex items-center gap-2">
           <Star className="h-5 w-5" />
@@ -324,7 +477,7 @@ function XemNgayInner() {
         </h3>
         {bestDaysInMonth.length === 0 ? (
           <p className="text-sm text-[#6B5340] dark:text-slate-400">
-            Tháng này ít ngày đạt mức 7 điểm trở lên, Thầy có thể chọn ngày 6 điểm và dùng Giờ Hoàng Đạo.
+            Tháng này ít ngày đạt mức 7 điểm trở lên cho mục đích đang chọn, Thầy có thể đổi sang Xem chung hoặc chọn Giờ Hoàng Đạo.
           </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -357,6 +510,97 @@ function XemNgayInner() {
             ))}
           </div>
         )}
+      </div>
+
+      {/* Công cụ Đổi ngày Âm -> Dương nhanh */}
+      <div className="rounded-3xl border border-[#E6D5BE] bg-[#FFFDF8] p-5 space-y-3 dark:border-slate-800 dark:bg-[#131C2E]">
+        <h3 className="text-lg font-bold text-[#9B1C1C] dark:text-sky-400 flex items-center gap-2">
+          <ArrowRightLeft className="h-5 w-5" />
+          <span>Tra nhanh: Đổi ngày Âm lịch sang Dương lịch</span>
+        </h3>
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <label className="block text-xs font-bold text-[#6B5340] dark:text-slate-400 mb-1">
+              Ngày âm
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={30}
+              value={lunarDayInput}
+              onChange={(e) => setLunarDayInput(Number(e.target.value))}
+              className="h-11 w-20 rounded-xl border border-[#E6D5BE] bg-[#FFF8EC] px-3 font-bold dark:border-slate-700 dark:bg-slate-900"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-[#6B5340] dark:text-slate-400 mb-1">
+              Tháng âm
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={12}
+              value={lunarMonthInput}
+              onChange={(e) => setLunarMonthInput(Number(e.target.value))}
+              className="h-11 w-20 rounded-xl border border-[#E6D5BE] bg-[#FFF8EC] px-3 font-bold dark:border-slate-700 dark:bg-slate-900"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-[#6B5340] dark:text-slate-400 mb-1">
+              Năm âm
+            </label>
+            <input
+              type="number"
+              min={1900}
+              max={2100}
+              value={lunarYearInput}
+              onChange={(e) => setLunarYearInput(Number(e.target.value))}
+              className="h-11 w-28 rounded-xl border border-[#E6D5BE] bg-[#FFF8EC] px-3 font-bold dark:border-slate-700 dark:bg-slate-900"
+            />
+          </div>
+          <label className="inline-flex items-center gap-2 h-11 px-2 text-sm font-semibold cursor-pointer">
+            <input
+              type="checkbox"
+              checked={lunarLeapInput}
+              onChange={(e) => setLunarLeapInput(e.target.checked)}
+              className="h-4 w-4 accent-[#9B1C1C]"
+            />
+            <span>Tháng nhuận</span>
+          </label>
+
+          <div className="flex-1 min-w-[220px] flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E6D5BE] bg-[#FFF8EC] px-4 py-2 dark:border-slate-700 dark:bg-slate-900">
+            {convertedSolar ? (
+              <>
+                <div>
+                  <span className="text-xs text-[#6B5340] dark:text-slate-400 block">
+                    Dương lịch tương ứng ({canChiYear(lunarYearInput)})
+                  </span>
+                  <span className="text-lg font-extrabold text-[#9B1C1C] dark:text-sky-400">
+                    {String(convertedSolar.day).padStart(2, '0')}/
+                    {String(convertedSolar.month).padStart(2, '0')}/{convertedSolar.year}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDateIso(
+                      `${convertedSolar.year}-${String(convertedSolar.month).padStart(2, '0')}-${String(
+                        convertedSolar.day
+                      ).padStart(2, '0')}`
+                    )
+                  }
+                  className="rounded-xl bg-[#9B1C1C] px-3 py-1.5 text-xs font-bold text-white dark:bg-sky-600"
+                >
+                  Xem ngày này
+                </button>
+              </>
+            ) : (
+              <span className="text-sm font-semibold text-[#DC2626] dark:text-red-400">
+                Ngày âm lịch này không tồn tại (tháng thiếu hoặc không nhuận).
+              </span>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
